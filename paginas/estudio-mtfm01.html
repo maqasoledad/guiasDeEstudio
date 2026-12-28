@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estudio MTFM01: funciones, trigonometría, vectores y matrices</title>
+<meta name="claude:search" content="Guía de estudio para el examen formativo MTFM01 de Funciones y Matrices (Inacap). Resumen de fórmulas, resolución explicada del examen, errores frecuentes, ejercicios de práctica con solución, plan de tiempo para 70 minutos y calculadora de nota con 60% de exigencia. Tiene aspecto de cuaderno cuadriculado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f8fb;--grid:#e1e7f2;--surface:#fff;--ink:#1b2340;--muted:#5a6483;--line:#ccd4e6;--pen:#2b55c7;--red:#c23b2e;--ok:#23804e;--hl:#eef3ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10152b;--grid:#1b2340;--surface:#171e3a;--ink:#e8ecfa;--muted:#a3adcf;--line:#2d3760;--pen:#8aa8ff;--red:#ff8b7e;--ok:#5fd394;--hl:#1e2850;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10152b;--grid:#1b2340;--surface:#171e3a;--ink:#e8ecfa;--muted:#a3adcf;--line:#2d3760;--pen:#8aa8ff;--red:#ff8b7e;--ok:#5fd394;--hl:#1e2850;color-scheme:dark}
+html{scroll-padding-top:70px}*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px;border-left:2px solid var(--red);background:linear-gradient(90deg,transparent,transparent)}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.2;margin:0}
+h1{font-size:clamp(2rem,6vw,3rem);padding-left:12px}
+h2{font-size:1.7rem;margin:0 0 4px}h3{font-size:1.15rem;margin:14px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{color:var(--muted);padding-left:12px;margin-top:10px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:10px 12px;margin:16px 0;border-bottom:1px solid var(--line)}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:4px 12px;border-radius:99px;font-size:.9rem}
+nav a:hover,nav a:focus-visible{border-color:var(--pen);color:var(--pen);outline:none}
+section{padding:12px;margin:20px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:12px 0}
+.pts{font:500 .9rem "IBM Plex Sans";color:var(--pen);margin-left:8px}
+.formulas{background:var(--hl);border-left:3px solid var(--pen)}
+.formulas div{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:1.08rem;margin:4px 0}
+.err{border-left:3px solid var(--red)}.err h3{color:var(--red);margin-top:0}
+ul,ol{margin:6px 0;padding-left:22px}li{margin:4px 0}
+details{border:1px solid var(--line);border-radius:6px;background:var(--surface);margin:10px 0;padding:0 14px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--pen)}
+details[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.sol{padding-bottom:10px}.sol b{color:var(--ok)}
+.q{font-weight:500}
+label.done{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);padding:4px 0 10px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--ok);width:16px;height:16px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.calc input[type=number]{font:inherit;width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.big{font:700 2rem Newsreader,serif;color:var(--pen)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.reset{font:inherit;background:none;border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Preparación del examen MTFM01</h1>
+<p class="lead">Funciones, trigonometría, vectores y matrices. 60 puntos en 70 minutos; el 4,0 se logra con 36 puntos. Cada tema trae fórmulas, el examen resuelto paso a paso, errores comunes y ejercicios parecidos para practicar.</p>
+<nav id="nav"><a href="#estrategia">Estrategia</a></nav>
+
+<section id="estrategia">
+<h2>Estrategia para los 70 minutos</h2>
+<div class="card">
+<div class="scroll"><table>
+<tr><th>Problema</th><th>Puntos</th><th>Tiempo sugerido</th></tr>
+<tr><td>1. Funciones polinómicas</td><td>14</td><td>16 min</td></tr>
+<tr><td>2. Exponenciales y logaritmos</td><td>12</td><td>14 min</td></tr>
+<tr><td>3. Trigonometría</td><td>14</td><td>16 min</td></tr>
+<tr><td>4. Vectores</td><td>10</td><td>12 min</td></tr>
+<tr><td>5. Matrices</td><td>10</td><td>12 min</td></tr>
+</table></div>
+<p style="margin-top:10px">Son unos 1,2 minutos por punto. Quedan 0 minutos de colchón, así que reserva los últimos 5 minutos quitándolos de los problemas que ya dominas.</p>
+</div>
+<div class="card">
+<h3>Antes y durante</h3>
+<ul>
+<li>Empieza por lo que más seguro te salga: vectores y matrices suman 20 puntos y son los más mecánicos.</li>
+<li>La pauta da puntos por planteamiento, no solo por el resultado. Escribe cada paso aunque el resultado final falle.</li>
+<li>Calculadora en <b>DEG</b> para triángulos (problema 3 a y b) y en <b>RAD</b> para el modelo periódico (3 c).</li>
+<li>No redondees en el medio: redondea a 2 decimales al final, con coma decimal.</li>
+<li>Revisa el dominio indicado en cada enunciado antes de dar una respuesta.</li>
+<li>Tienes formulario de apoyo: no memorices, aprende a <em>usarlo</em>.</li>
+</ul>
+</div>
+<div class="card calc">
+<h3>Calculadora de nota</h3>
+<p>Escala habitual con 60% de exigencia (36 puntos = 4,0). Confirma la escala exacta con tu docente.</p>
+<label>Puntaje obtenido (0 a 60): <input type="number" id="pj" min="0" max="60" value="36"></label>
+<div class="big" id="nota">4,0</div>
+</div>
+</section>
+
+<div id="topics"></div>
+
+<section id="progreso">
+<h2>Tu progreso</h2>
+<div class="prog"><i id="pbar"></i></div>
+<p id="ptxt"></p>
+<button class="reset" id="reset" type="button">Reiniciar progreso</button>
+</section>
+</main>
+
+<script>
+var T=[
+{id:"poli",t:"1. Funciones polinómicas",p:14,
+f:["f(x) = mx + b (recta)","f(x) = ax² + bx + c;  x_v = −b/(2a);  y_v = f(x_v)","x = (−b ± √(b² − 4ac)) / 2a","Imagen: reemplazar x.  Preimagen: resolver f(x) = k","(f + g)(x) = f(x) + g(x)"],
+s:["<b>Imagen</b>: sustituye el valor y calcula.","<b>Preimagen</b>: iguala a k, ordena la ecuación a 0 y despeja.","<b>Máximo o mínimo</b> de una parábola: está en el vértice. Si a es negativo abre hacia abajo y es un máximo.","Comprueba que cada solución esté dentro del dominio."],
+ex:[["1a) f(t) = 3t + 5. Calcule f(4) y cuándo hay 23 g.","f(4) = 3·4 + 5 = <b>17 g</b>.<br>3t + 5 = 23 → 3t = 18 → <b>t = 6 min</b>."],
+["1b) g(t) = −t² + 6t + 7, con 0 ≤ t ≤ 7. Masa máxima y cuándo hay 15 g.","t_v = −6/[2(−1)] = 3 min. g(3) = −9 + 18 + 7 = <b>16 g</b> (máximo, porque a &lt; 0).<br>−t² + 6t + 7 = 15 → t² − 6t + 8 = 0 → (t − 2)(t − 4) = 0.<br><b>t = 2 min y t = 4 min</b>, ambos dentro del dominio."],
+["1c) W(x) = x³ − 2x + 4 y H(x) = W(x) + 2. Escriba H, su grado y H(2).","H(x) = x³ − 2x + 6, <b>grado 3</b> (mayor exponente).<br>H(2) = 8 − 4 + 6 = <b>10</b>."]],
+e:["Dar solo un instante cuando la ecuación cuadrática tiene dos.","Pasar el 15 al otro lado y olvidar cambiar el signo de todos los términos.","Confundir el grado con el coeficiente: el grado es el mayor exponente.","Calcular el vértice con el signo de b mal puesto."],
+pr:[["f(t) = 4t + 3. Calcule f(5) y cuándo hay 31 g.","f(5) = 23. 4t + 3 = 31 → <b>t = 7</b>."],
+["g(t) = −t² + 8t + 5. Máximo y los instantes en que vale 20.","t_v = 4, g(4) = <b>21</b>. −t² + 8t + 5 = 20 → t² − 8t + 15 = 0 → <b>t = 3 y t = 5</b>."],
+["W(x) = x³ − 3x + 1 y H(x) = W(x) + 3. Escriba H, grado y H(2).","H(x) = x³ − 3x + 4, grado 3, H(2) = 8 − 6 + 4 = <b>6</b>."]]},
+{id:"exp",t:"2. Exponenciales y logaritmos",p:12,
+f:["aᵘ = v ⇔ u = ln v / ln a   (a &gt; 0, a ≠ 1, v &gt; 0)","log_a v = u ⇔ v = aᵘ","ln(eᵘ) = u;   log₁₀(10ᵘ) = u","log_a(v) exige v &gt; 0"],
+s:["Primero <b>aísla</b> la parte exponencial o logarítmica: resta la constante y divide por el coeficiente.","Recién ahí aplica ln (si hay e) o pasa a forma exponencial (si hay log).","Despeja t o x al final y revisa el signo."],
+ex:[["2a) U(t) = 2 + 10e^(−0,4t). Calcule U(0) y cuándo llega a 7 V.","U(0) = 2 + 10 = <b>12 V</b>.<br>2 + 10e^(−0,4t) = 7 → 10e^(−0,4t) = 5 → e^(−0,4t) = 1/2.<br>t = ln(1/2)/(−0,4) = <b>1,73 s</b> (negativo entre negativo da positivo)."],
+["2b) G(x) = 1 + 2·log₁₀(x + 1). Calcule G(9) y la preimagen de 5.","G(9) = 1 + 2·log₁₀(10) = 1 + 2 = <b>3</b>.<br>1 + 2·log₁₀(x + 1) = 5 → log₁₀(x + 1) = 2 → x + 1 = 100 → <b>x = 99</b>."]],
+e:["Aplicar ln antes de aislar la exponencial.","Olvidar que ln(1/2) es negativo, y entonces dejar t con signo equivocado.","Restar 1 pero olvidar dividir por 2 (o al revés).","Dejar la calculadora mal configurada para logaritmos."],
+pr:[["U(t) = 3 + 9e^(−0,5t). Calcule U(0) y cuándo llega a 6 V.","U(0) = 12. e^(−0,5t) = 1/3 → t = ln(1/3)/(−0,5) = <b>2,20 s</b>."],
+["G(x) = 2 + 3·log₁₀(x + 1). Calcule G(99) y la preimagen de 11.","G(99) = 2 + 3·2 = <b>8</b>. log₁₀(x + 1) = 3 → <b>x = 999</b>."]]},
+{id:"trig",t:"3. Trigonometría",p:14,
+f:["sen θ = opuesto/hipotenusa;  cos θ = adyacente/hipotenusa;  tan θ = opuesto/adyacente","Ley de cosenos: c² = a² + b² − 2ab·cos C","Ley de senos: a/sen A = b/sen B = c/sen C","f(t) = D + A·cos(Bt + C);  amplitud |A|;  período T = 2π/|B|","Desfase = −C/B;  extremos D ± |A|"],
+s:["Dibuja y rotula el triángulo. Identifica qué lado es el opuesto.","<b>Ley de cosenos</b> para hallar un lado cuando tienes dos lados y el ángulo entre ellos. <b>Ley de senos</b> para un ángulo después.","El ángulo agudo es el opuesto al lado más corto.","Modelo periódico: el coseno vale 1 cuando su argumento es 0 (o 2kπ). Iguala el argumento a 0 para el primer máximo."],
+ex:[["3a) Brazo de 6 m a 35° con base a 1 m del suelo. Altura del extremo.","h = 6·sen 35° ≈ 3,44 m. Altura total H = 1 + 3,44 = <b>4,44 m</b>."],
+["3b) OA = 4 m, OB = 5 m, ∠AOB = 60°. Calcule AB y el ángulo agudo en B.","AB = √(4² + 5² − 2·4·5·cos 60°) = √(41 − 20) = √21 = <b>4,58 m</b>.<br>sen B = 4·sen 60°/√21 → <b>B ≈ 49,11°</b>."],
+["3c) s(t) = 5 + 2cos[π(t − 1)/4]. Amplitud, período y primer instante de altura máxima.","Amplitud <b>2 m</b>. Período = 2π/(π/4) = <b>8 s</b>.<br>Máximo cuando π(t − 1)/4 = 0 → <b>t = 1 s</b>."]],
+e:["Calculadora en RAD en los problemas con grados (3a y 3b) y en DEG en 3c.","Olvidar sumar la altura de la base (1 m).","Confundir amplitud (2) con la altura máxima (5 + 2 = 7).","Escoger el ángulo obtuso al usar ley de senos; el enunciado pide el agudo."],
+pr:[["Brazo de 8 m a 40°, base a 1,5 m del suelo. Altura del extremo.","8·sen 40° ≈ 5,14. Total: <b>6,64 m</b>."],
+["OA = 3 m, OB = 8 m, ∠AOB = 60°. Calcule AB y el ángulo agudo en B.","AB = √(9 + 64 − 24) = √49 = <b>7 m</b>. sen B = 3·sen 60°/7 → <b>B ≈ 21,79°</b>."],
+["s(t) = 4 + 3cos[π(t − 2)/6]. Amplitud, período y primer máximo.","Amplitud <b>3</b>, período 2π/(π/6) = <b>12</b>, primer máximo en <b>t = 2</b>."]]},
+{id:"vec",t:"4. Vectores",p:10,
+f:["AB = B − A (final menos inicial)","u · v = u₁v₁ + u₂v₂ + u₃v₃  (da un número)","u × v = (u₂v₃ − u₃v₂,  u₃v₁ − u₁v₃,  u₁v₂ − u₂v₁)  (da un vector)"],
+s:["Convierte î, ĵ, k̂ a componentes, completando con 0 lo que falte.","Desplazamiento: punto final menos punto inicial.","Para despejar un vector, trátalo como una ecuación: w = resultado − u.","En el producto cruz, cuida el signo de la componente del medio."],
+ex:[["4a) P = (2,1), Q = (5,3). Calcule u = PQ y w tal que u + w = 4î.","u = (5 − 2, 3 − 1) = <b>(3, 2)</b>. w = (4, 0) − (3, 2) = <b>(1, −2)</b>."],
+["4b) p = î + 2ĵ y q = (0,1,2). Calcule p·q y p×q.","p = (1, 2, 0). p·q = 0 + 2 + 0 = <b>2</b>.<br>p×q = (2·2 − 0·1, 0·0 − 1·2, 1·1 − 2·0) = <b>(4, −2, 1)</b>."]],
+e:["Restar al revés (P − Q en vez de Q − P).","Olvidar que î + 2ĵ tiene tercera componente 0.","Equivocar el signo de la componente del medio en el producto cruz.","Dar un número como respuesta del producto cruz."],
+pr:[["P = (1,4), Q = (6,2). Calcule u = PQ y w tal que u + w = 7î.","u = <b>(5, −2)</b>. w = (7, 0) − (5, −2) = <b>(2, 2)</b>."],
+["p = 2î + ĵ y q = (1,0,3). Calcule p·q y p×q.","p = (2,1,0). p·q = <b>2</b>. p×q = (1·3 − 0·0, 0·1 − 2·3, 2·0 − 1·1) = <b>(3, −6, −1)</b>."]]},
+{id:"mat",t:"5. Matrices",p:10,
+f:["(AB)ᵢⱼ = Σₖ aᵢₖ·bₖⱼ  (fila por columna)","(Aᵀ)ᵢⱼ = aⱼᵢ","|a b; c d| = ad − bc","3×3: expande por una fila con los signos + − +  y menores 2×2"],
+s:["Producto: fila de A por columna de B. Orden importa: AB ≠ BA en general.","Ecuaciones matriciales: despeja X como en álgebra (X = 2A − Bᵀ) y luego calcula.","Determinante 3×3: elige la fila o columna con más ceros."],
+ex:[["5a) A = [2 1; 1 0], B = [1 2; 0 1]. Calcule AB y AB − A.","AB = [2·1+1·0, 2·2+1·1; 1·1+0·0, 1·2+0·1] = <b>[2 5; 1 2]</b>.<br>AB − A = <b>[0 4; 0 2]</b>."],
+["5b) Despeje y determine X si X + Bᵀ = 2A.","X = 2A − Bᵀ = [4 2; 2 0] − [1 0; 2 1] = <b>[3 2; 0 −1]</b>."],
+["5c) det C, con C = [1 0 2; 0 3 0; 1 0 1].","Expande por la segunda fila (casi todo ceros): det C = 3·|1 2; 1 1| = 3(1 − 2) = <b>−3</b>."]],
+e:["Multiplicar elemento a elemento en vez de fila por columna.","Transponer mal B o restar antes de transponer.","Olvidar el signo del cofactor (+ − + / − + − / + − +).","Elegir una fila sin ceros y hacer el cálculo más largo."],
+pr:[["A = [1 2; 0 1], B = [2 0; 1 1]. Calcule AB y AB − A.","AB = <b>[4 2; 1 1]</b>. AB − A = <b>[3 0; 1 0]</b>."],
+["Con las mismas A y B, determine X si X + Bᵀ = 2A.","Bᵀ = [2 1; 0 1]; 2A = [2 4; 0 2]; X = <b>[0 3; 0 1]</b>."],
+["det de [2 0 1; 0 4 0; 3 0 1].","Fila 2: 4·|2 1; 3 1| = 4(2 − 3) = <b>−4</b>."]]}
+];
+var KEY="mtfm01-v1",st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){st={}}
+function sv(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var tp=document.getElementById("topics"),nav=document.getElementById("nav"),total=0;
+T.forEach(function(x){
+ var h='<h2>'+x.t+'<span class="pts">'+x.p+' puntos</span></h2>';
+ h+='<div class="card formulas"><h3 style="margin-top:0">Fórmulas</h3>'+x.f.map(function(a){return '<div>'+a+'</div>'}).join('')+'</div>';
+ h+='<div class="card"><h3 style="margin-top:0">Cómo se resuelve</h3><ol>'+x.s.map(function(a){return '<li>'+a+'</li>'}).join('')+'</ol></div>';
+ h+='<h3>El examen resuelto</h3>'+x.ex.map(function(a){return '<details><summary>'+a[0]+'</summary><div class="sol">'+a[1]+'</div></details>'}).join('');
+ h+='<div class="card err"><h3>Errores frecuentes</h3><ul>'+x.e.map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul></div>';
+ h+='<h3>Practica con ejercicios parecidos</h3><p>Resuélvelos en tu cuaderno, luego abre la solución para comparar.</p>';
+ x.pr.forEach(function(a,i){var k=x.id+i;total++;
+  h+='<details><summary>'+a[0]+'</summary><div class="sol">'+a[1]+'</div><label class="done"><input type="checkbox" data-k="'+k+'"'+(st[k]?' checked':'')+'> Lo resolví bien</label></details>'});
+ var s=document.createElement("section");s.id=x.id;s.innerHTML=h;tp.appendChild(s);
+ var a=document.createElement("a");a.href="#"+x.id;a.textContent=x.t;nav.appendChild(a);
+});
+var l=document.createElement("a");l.href="#progreso";l.textContent="Progreso";nav.appendChild(l);
+function upd(){var c=0;for(var k in st)if(st[k])c++;
+ document.getElementById("pbar").style.width=Math.round(c/total*100)+"%";
+ document.getElementById("ptxt").textContent=c+" de "+total+" ejercicios de práctica resueltos bien."}
+tp.addEventListener("change",function(e){var k=e.target.getAttribute("data-k");if(!k)return;st[k]=e.target.checked;sv();upd()});
+document.getElementById("reset").addEventListener("click",function(){st={};sv();tp.querySelectorAll("input").forEach(function(i){i.checked=false});upd()});
+function nota(){var p=parseFloat(document.getElementById("pj").value);if(isNaN(p))p=0;p=Math.max(0,Math.min(60,p));
+ var n=p>=36?4+3*(p-36)/24:1+3*p/36;document.getElementById("nota").textContent=n.toFixed(1).replace(".",",")}
+document.getElementById("pj").addEventListener("input",nota);nota();upd();
+</script>
+</body>
+</html>

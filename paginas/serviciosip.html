@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicios IP – Estudio y práctica: SIP y QoS</title>
+<meta name="description" content="Resumen, test de repaso y calculadora de ancho de banda para Servicios IP: TCP/IP, VoIP, SIP, Wireshark y QoS.">
+<style>
+:root{--bg:#f2f5f7;--panel:#fff;--ink:#12212e;--mute:#5a6b78;--line:#d5dde3;--acc:#0b7a8a;--acc2:#e8f4f6;--ok:#17703f;--okbg:#e3f4ea;--bad:#a82b2b;--badbg:#fbe8e8;--code:#101c26;--codeink:#cfe7ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d161d;--panel:#15222c;--ink:#e6eef3;--mute:#92a5b3;--line:#27394645;--line:#2a3b48;--acc:#4cc3d4;--acc2:#12303a;--ok:#6fd49b;--okbg:#10311f;--bad:#f08a8a;--badbg:#3a1818;--code:#0a1117;--codeink:#bfe3ea}}
+:root[data-theme=dark]{--bg:#0d161d;--panel:#15222c;--ink:#e6eef3;--mute:#92a5b3;--line:#2a3b48;--acc:#4cc3d4;--acc2:#12303a;--ok:#6fd49b;--okbg:#10311f;--bad:#f08a8a;--badbg:#3a1818;--code:#0a1117;--codeink:#bfe3ea}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:2.2rem 1.2rem 1rem;max-width:920px;margin:auto}
+h1{font:700 clamp(1.6rem,4vw,2.4rem)/1.15 Georgia,"Times New Roman",serif;margin:0 0 .4rem}
+header p{margin:0;color:var(--mute);max-width:60ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav div{max-width:920px;margin:auto;display:flex;gap:.3rem;padding:.5rem 1.2rem;overflow-x:auto}
+nav button{border:0;background:none;color:var(--mute);font:600 .95rem inherit;font-family:inherit;padding:.5rem .9rem;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){nav button[aria-selected=true]{color:#06222a}}
+nav button:focus-visible,.opt:focus-visible,button.b:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:920px;margin:auto;padding:1.2rem}
+section[hidden]{display:none}
+h2{font:700 1.45rem/1.25 Georgia,serif;margin:1.6rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.1rem 0 .3rem}
+p,li{max-width:72ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:.8rem 0}
+details.card{padding:0}
+details summary{cursor:pointer;font-weight:700;padding:.9rem 1.2rem;list-style:none}
+details summary::before{content:"+";display:inline-block;width:1.2rem;color:var(--acc)}
+details[open] summary::before{content:"–"}
+details .in{padding:0 1.2rem 1rem}
+pre,code{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);color:var(--codeink);padding:.9rem 1rem;border-radius:8px;overflow-x:auto;font-size:.86rem;line-height:1.5;margin:.6rem 0}
+code{background:var(--acc2);padding:.05rem .35rem;border-radius:4px;font-size:.88em}
+pre code{background:none;padding:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:.5rem 0}
+th,td{border:1px solid var(--line);padding:.4rem .6rem;text-align:left}
+th{background:var(--acc2)}
+.note{border-left:4px solid var(--acc);background:var(--acc2);padding:.6rem .9rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end;margin:.6rem 0}
+label{display:grid;gap:.2rem;font-size:.9rem;color:var(--mute)}
+select,input[type=number],input[type=text]{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-width:9rem}
+button.b{font:600 .95rem inherit;font-family:inherit;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:.6rem 1.1rem;cursor:pointer}
+@media (prefers-color-scheme:dark){button.b{color:#06222a}}
+button.b.s{background:var(--acc2);color:var(--ink);border:1px solid var(--line)}
+.q{font-weight:700;font-size:1.08rem;margin:.2rem 0 .8rem}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;gap:1rem}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:.4rem 0 1rem}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .25s}
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:.65rem .9rem;margin:.45rem 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{margin:.8rem 0;padding:.7rem .9rem;border-radius:8px;background:var(--acc2)}
+.big{font:700 3rem/1 Georgia,serif;color:var(--acc)}
+.res{font-size:1.4rem;font-weight:700;color:var(--acc)}
+footer{max-width:920px;margin:2rem auto;padding:0 1.2rem;color:var(--mute);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Servicios IP: estudio y práctica</h1>
+<p>Resumen de TCP/IP, VoIP, SIP, Wireshark y QoS, con un test de repaso para la evaluación de SIP y Calidad de Servicio.</p>
+</header>
+<nav><div role="tablist">
+<button role="tab" data-t="sip" aria-selected="true">SIP</button>
+<button role="tab" data-t="qos" aria-selected="false">QoS</button>
+<button role="tab" data-t="base" aria-selected="false">Base: TCP/IP, VoIP, Wireshark</button>
+<button role="tab" data-t="calc" aria-selected="false">Calculadora</button>
+<button role="tab" data-t="test" aria-selected="false">Test de repaso</button>
+</div></nav>
+<main>
+
+<section id="sip">
+<h2>Protocolo SIP</h2>
+<div class="card">SIP (Session Initiation Protocol, RFC 3261, IETF) es un protocolo de <b>señalización y control</b>: crea, modifica y termina sesiones multimedia. Sus mensajes son <b>texto plano</b>. No transporta la voz: eso lo hace RTP.</div>
+<details class="card" open><summary>Estructura de un mensaje</summary><div class="in">
+<ol><li><b>Línea de inicio</b>: Request-Line (método + Request-URI + versión) o Status-Line (versión + código + frase).</li><li><b>Cabeceras</b>: Via, From, To, Call-ID, CSeq, Contact, User-Agent…</li><li>Línea vacía (fin de cabeceras).</li><li><b>Cuerpo</b> (opcional): normalmente SDP.</li></ol>
+<pre><code>REGISTER sip:192.168.28.124:5060 SIP/2.0
+From: &lt;sip:201@192.168.28.210&gt;
+To: &lt;sip:201@192.168.28.124&gt;
+Call-ID: d0b54a57...@192.168.28.210
+CSeq: 1 REGISTER
+Via: SIP/2.0/UDP 192.168.28.210:1855
+Contact: &lt;sip:201@192.168.28.210:1855&gt;</code></pre></div></details>
+<details class="card"><summary>Métodos (peticiones)</summary><div class="in"><div class="tw"><table>
+<tr><th>Método</th><th>Función</th></tr>
+<tr><td>REGISTER</td><td>Registrar al usuario en el servidor</td></tr>
+<tr><td>INVITE</td><td>Iniciar una sesión</td></tr>
+<tr><td>ACK</td><td>Confirma la respuesta final a un INVITE</td></tr>
+<tr><td>CANCEL</td><td>Cancela una solicitud pendiente</td></tr>
+<tr><td>BYE</td><td>Termina la sesión o llamada</td></tr>
+<tr><td>OPTIONS</td><td>Consulta capacidades del receptor</td></tr></table></div></div></details>
+<details class="card"><summary>Códigos de respuesta</summary><div class="in"><div class="tw"><table>
+<tr><th>Clase</th><th>Significado</th><th>Ejemplos</th></tr>
+<tr><td>1xx</td><td>Provisional</td><td>100 Trying, 180 Ringing, 183 Session in progress</td></tr>
+<tr><td>2xx</td><td>Éxito</td><td>200 OK</td></tr>
+<tr><td>3xx</td><td>Redirección</td><td>301 Moved permanently, 302 Moved temporarily</td></tr>
+<tr><td>4xx</td><td>Error del cliente</td><td>401 Unauthorized, 404 Not found, 407 Proxy auth required, 486 Busy here</td></tr>
+<tr><td>5xx</td><td>Error del servidor</td><td>500 Server internal error, 503 Service unavailable</td></tr>
+<tr><td>6xx</td><td>Fallo global</td><td>603 Decline, 604 Does not exist anywhere</td></tr></table></div>
+<div class="note"><b>401 en un REGISTER:</b> es parte normal del registro. El servidor pide credenciales (desafío digest); el teléfono repite el REGISTER con autenticación y recibe 200 OK.</div></div></details>
+<details class="card" open><summary>Flujo de una llamada</summary><div class="in">
+<pre><code>A  → Servidor : INVITE (con SDP)
+A  ← Servidor : 100 Trying
+A  ← B        : 180 Ringing
+A  ← B        : 200 OK (con SDP)
+A  → B        : ACK
+A  ⇄ B        : RTP / RTCP  (la voz)
+A  → B        : BYE
+A  ← B        : 200 OK</code></pre>
+<p>Antes de llamar, cada usuario se registra con REGISTER → 200 OK.</p></div></details>
+<details class="card"><summary>Elementos de la red SIP</summary><div class="in"><ul>
+<li><b>Agentes de usuario</b>: UAC (cliente, origina peticiones) y UAS (servidor, las responde).</li>
+<li><b>Servidor de registro</b>: guarda dónde está cada usuario.</li>
+<li><b>Proxy</b>: reenvía las peticiones en nombre del cliente; cada proxy añade una línea <code>Via</code>.</li>
+<li><b>Redirección</b>: responde 3xx indicando la nueva dirección y el cliente contacta directamente.</li></ul></div></details>
+<details class="card"><summary>SDP (RFC 4566) y cabeceras clave</summary><div class="in">
+<p>SDP va en el cuerpo del INVITE y del 200 OK. <b>Solo negocia</b> parámetros; no transporta media.</p>
+<pre><code>v=0
+o=MyStreamer 2398026505 2307593197 IN IP4 10.20.30.40
+s=MyStreamer Audio Session
+c=IN IP4 10.11.12.13        ← IP donde recibe media
+t=0 0
+m=audio 15010 RTP/AVP 0 101 ← tipo, puerto, protocolo, codecs
+a=rtpmap:0 PCMU/8000        ← G.711 µ-law
+a=rtpmap:101 telephone-event/8000  ← DTMF
+a=sendrecv                  ← bidireccional</code></pre>
+<div class="tw"><table><tr><th>Cabecera</th><th>Para qué sirve</th></tr>
+<tr><td>Via</td><td>Transporte y ruta del request</td></tr>
+<tr><td>From / To</td><td>Origen y destino</td></tr>
+<tr><td>Call-ID</td><td>Identifica la llamada; igual en todos sus mensajes</td></tr>
+<tr><td>CSeq</td><td>Número de secuencia + método</td></tr>
+<tr><td>Contact</td><td>Dirección donde contactar al usuario</td></tr>
+<tr><td>User-Agent</td><td>Cliente que hace la comunicación</td></tr></table></div></div></details>
+<details class="card"><summary>H.323 (comparación breve)</summary><div class="in"><p>Familia de protocolos de la ITU: Q.931/H.225 para señalizar la llamada (TCP 1720: SETUP, CALL PROCEEDING, ALERTING, CONNECT, RELEASE COMPLETE), H.245 para negociar codecs y canales, RAS para registro. Equivalencias con SIP: SETUP≈INVITE, ALERTING≈180 Ringing, CONNECT≈200 OK, RELEASE≈BYE.</p></div></details>
+<details class="card"><summary>Filtros de Wireshark para SIP</summary><div class="in">
+<pre><code>sip                          todo el tráfico SIP
+sip.Method == "INVITE"       solo INVITE
+sip.Status-Code == 401       respuestas 401
+rtp                          flujo de voz
+sdp                          negociación de media
+sip || rtp                   señalización + voz
+ip.addr == 10.0.0.5          un host</code></pre>
+<p>Menú útil: <b>Telephony → VoIP Calls</b> (diagrama de flujo y reproducción) y <b>Telephony → RTP → Stream Analysis</b> (jitter y pérdida).</p></div></details>
+</section>
+
+<section id="qos" hidden>
+<h2>Calidad de Servicio (QoS)</h2>
+<div class="card">QoS permite que las aplicaciones reciban niveles de servicio predecibles en ancho de banda, retardo, jitter y pérdida. Sin QoS, la red ofrece <b>Best Effort</b>. Las políticas solo actúan cuando hay <b>congestión</b>.</div>
+<h3>Requisitos del tráfico (un sentido)</h3>
+<div class="tw"><table><tr><th>Parámetro</th><th>Voz</th><th>Video</th></tr>
+<tr><td>Latencia</td><td>≤ 150 ms (G.114)</td><td>≤ 150 ms</td></tr>
+<tr><td>Jitter</td><td>≤ 30 ms</td><td>≤ 30 ms</td></tr>
+<tr><td>Pérdida</td><td>≤ 1 %</td><td>0,1–1 %</td></tr>
+<tr><td>Ancho de banda</td><td>30–128 kbps</td><td>384 kbps – 20+ Mbps</td></tr></table></div>
+<ul><li><b>Jitter</b>: variación en el tiempo de llegada de los paquetes.</li><li>VoIP usa UDP: los paquetes perdidos <b>no se reenvían</b>. Las pérdidas en ráfaga son lo más dañino.</li><li>Cuanto más comprime el codec (G.729), más se nota la pérdida.</li><li><b>MOS</b> (P.800): escala subjetiva 1 (mala) a 5 (excelente). G.711 ≈ 4,1.</li></ul>
+<details class="card" open><summary>Marcas: DSCP, IPP, CoS</summary><div class="in"><div class="tw"><table>
+<tr><th>Tráfico</th><th>PHB</th><th>DSCP</th><th>IPP / CoS</th></tr>
+<tr><td>Voz</td><td>EF</td><td>46</td><td>5</td></tr>
+<tr><td>Videoconferencia (interactive video)</td><td>AF41</td><td>34</td><td>4</td></tr>
+<tr><td>Señalización de llamadas</td><td>CS3</td><td>24</td><td>3</td></tr>
+<tr><td>Datos críticos</td><td>AF31</td><td>26</td><td>3</td></tr>
+<tr><td>Datos transaccionales</td><td>AF21</td><td>18</td><td>2</td></tr>
+<tr><td>Routing</td><td>CS6</td><td>48</td><td>6</td></tr>
+<tr><td>Best Effort</td><td>0</td><td>0</td><td>0</td></tr></table></div></div></details>
+<details class="card" open><summary>Etapas y MQC (Modular QoS CLI)</summary><div class="in">
+<p>Clasificación y marcado → policing / shaping / remarcado → gestión de congestión (colas) → herramientas de enlace (fragmentación).</p>
+<ol><li><b>class-map</b>: ¿cuál es el tráfico de interés?</li><li><b>policy-map</b>: ¿qué tratamiento recibe cada clase?</li><li><b>service-policy</b>: ¿dónde se aplica? (normalmente <code>output</code> en la WAN)</li></ol>
+<pre><code>class-map match-any qos-voz
+ match access-group name VOZ
+ match ip dscp ef
+class-map match-all qos-video
+ match access-group name VIDEO
+ match ip dscp af41
+!
+ip access-list extended VOZ
+ permit ip 172.10.10.0 0.0.0.255 any
+ip access-list extended VIDEO
+ permit ip 172.10.30.0 0.0.0.255 any
+!
+policy-map QoS-Telefonia-Video
+ class qos-voz
+  priority 611            ! LLQ: cola prioritaria
+  set ip dscp ef
+ class qos-video
+  bandwidth 1000          ! CBWFQ: ancho garantizado
+  set ip dscp af41
+ class class-default
+  fair-queue              ! Best Effort
+!
+interface GigabitEthernet0/0/0
+ service-policy output QoS-Telefonia-Video</code></pre>
+<p>Verificación: <code>show class-map</code>, <code>show policy-map</code>, <code>show policy-map interface</code>.</p></div></details>
+<details class="card"><summary>Colas: WFQ, CBWFQ y LLQ</summary><div class="in"><ul>
+<li><b>WFQ</b>: reparto justo entre flujos; favorece a los de menor ancho de banda.</li>
+<li><b>CBWFQ</b>: WFQ con clases definidas por el usuario y ancho de banda asignado (<code>bandwidth</code>).</li>
+<li><b>LLQ</b>: CBWFQ + cola de prioridad estricta (<code>priority</code>) para voz, que no compite con las demás.</li>
+<li><b>class-default</b>: tráfico sin clasificar, Best Effort, sin garantía.</li></ul></div></details>
+<details class="card"><summary>Policing vs. Shaping</summary><div class="in"><ul>
+<li><b>Policing</b>: el exceso se <b>descarta o remarca</b>. Recorta los picos.</li>
+<li><b>Shaping</b>: el exceso se <b>almacena en buffer</b> y se envía después. Suaviza el flujo (agrega retardo).</li></ul></div></details>
+<h3>Codecs y ancho de banda (Ethernet, con cabeceras)</h3>
+<div class="tw"><table><tr><th>Codec</th><th>Tasa del codec</th><th>BW por llamada en Ethernet</th></tr>
+<tr><td>G.711</td><td>64 kbps</td><td>87,2 kbps</td></tr>
+<tr><td>G.729</td><td>8 kbps</td><td>31,2 kbps</td></tr>
+<tr><td>G.723.1</td><td>6,3 kbps</td><td>21,9 kbps</td></tr>
+<tr><td>G.726</td><td>32 kbps</td><td>55,2 kbps</td></tr>
+<tr><td>iLBC (modo 20)</td><td>15,2 kbps</td><td>38,4 kbps</td></tr></table></div>
+<div class="note">Buenas prácticas: QoS de extremo a extremo y lo más cerca posible de los dispositivos finales; aplicar de salida hacia la WAN (el ancho de banda es más escaso); de entrada es más habitual en la LAN.</div>
+</section>
+
+<section id="base" hidden>
+<h2>Base: TCP/IP, VoIP y Wireshark</h2>
+<details class="card" open><summary>Modelo TCP/IP y encapsulado</summary><div class="in">
+<p>4 capas: Aplicación, Transporte, Internet, Acceso a red. Al enviar, cada capa añade su cabecera (encapsulado); al recibir, la retira.</p>
+<ul><li><b>Acceso a red</b>: Ethernet, ARP (IP → MAC, RFC 826).</li><li><b>Internet</b>: IP, ICMP (RFC 792; ping usa ECHO_REQUEST / ECHO_REPLY).</li><li><b>Transporte</b>: TCP (orientado a conexión, saludo de 3 vías SYN → SYN,ACK → ACK) y UDP (rápido, sin fiabilidad; usado por voz).</li><li><b>Aplicación</b>: HTTP, DNS, FTP, SMTP, SIP…</li></ul></div></details>
+<details class="card"><summary>Direccionamiento y rutas</summary><div class="in"><ul>
+<li>Clase A: 1.º octeto &lt; 128 (/8). Clase B: 128–191 (/16). Clase C: 192–223 (/24). Clase D: 224–239 (multicast). Clase E: 240–255.</li>
+<li>127.0.0.1 es loopback.</li>
+<li>Mismo destino en la red local: envío directo. Otra red: se envía al gateway (router).</li>
+<li>Tabla de rutas: <code>netstat -r</code> / <code>route print</code>.</li></ul></div></details>
+<details class="card"><summary>Voz sobre IP e infraestructura</summary><div class="in"><ul>
+<li><b>VoIP</b> es la tecnología; <b>Telefonía IP</b> es el servicio (con numeración).</li>
+<li>E1 (Chile): 2048 kbps, 32 time-slots de 64 kbps, 30 canales de voz. PRI ISDN usa el canal 16 como canal D.</li>
+<li>DTMF: dos tonos simultáneos (una frecuencia de fila y una de columna).</li>
+<li>Separar voz en una VLAN propia (802.1Q); en el switch: <code>switchport voice vlan 20</code>.</li>
+<li>Cableado categoría 5 o superior, máx. 100 m hasta el rack.</li>
+<li>PoE alimenta los teléfonos desde el switch.</li></ul>
+<div class="note">Ojo: el apunte menciona 802.1p / 802.1ab para PoE, pero el estándar de PoE es <b>IEEE 802.3af/at</b>. Para la prueba, usa la nomenclatura que indique tu profesor.</div></div></details>
+<details class="card"><summary>Wireshark</summary><div class="in"><ul>
+<li>Analizador de paquetes gratuito y open source. Se elige una interfaz y se captura; el botón rojo detiene la captura.</li>
+<li>Guardar: <code>Ctrl+Shift+S</code>. Abrir: <code>File → Open</code>.</li>
+<li>Colores por defecto: verde TCP, azul DNS, celeste UDP, negro TCP con problemas.</li>
+<li>Filtros de visualización: <code>dns</code>, <code>tcp</code>, <code>ip.addr == x.x.x.x</code>, <code>tcp.port == 80</code>.</li>
+<li>Clic derecho → <b>Follow → TCP Stream</b> muestra la conversación completa. <b>Analyze → Apply as Filter</b> crea filtros desde un campo.</li></ul></div></details>
+</section>
+
+<section id="calc" hidden>
+<h2>Calculadora de ancho de banda y configuración QoS</h2>
+<p>Ingresa los datos de tu escenario: calcula las reservas de <code>priority</code> (voz) y <code>bandwidth</code> (video), verifica que quepan en el enlace y genera los comandos para pegar en el router.</p>
+<div class="card"><h3 style="margin-top:0">1. Tráfico</h3><div class="row">
+<label>Codec de voz<select id="codec"><option value="87.2">G.711 (87,2 kbps)</option><option value="31.2">G.729 (31,2 kbps)</option><option value="21.9">G.723.1 (21,9 kbps)</option><option value="55.2">G.726 32k (55,2 kbps)</option><option value="38.4">iLBC modo 20 (38,4 kbps)</option></select></label>
+<label>Llamadas simultáneas<input id="calls" type="number" min="1" value="7"></label>
+<label>Sesiones de video<input id="vid" type="number" min="0" value="1"></label>
+<label>BW por sesión de video (kbps)<input id="vbw" type="number" min="0" value="1000"></label>
+<label>Señalización SIP, CS3 (kbps, 0 = sin clase)<input id="sig" type="number" min="0" value="0"></label></div>
+<h3>2. Enlace</h3><div class="row">
+<label>Velocidad del enlace WAN (kbps)<input id="link" type="number" min="64" value="2048"></label>
+<label>Interfaz de salida<input id="ifn" type="text" value="GigabitEthernet0/0/0"></label>
+<label>Nombre de la policy<input id="pname" type="text" value="QoS-Telefonia-Video"></label></div>
+<h3>3. Redes a clasificar</h3><div class="row">
+<label>Red de voz<input id="vsub" type="text" value="172.10.10.0"></label>
+<label>Wildcard voz<input id="vwc" type="text" value="0.0.0.255"></label>
+<label>Red de video<input id="dsub" type="text" value="172.10.30.0"></label>
+<label>Wildcard video<input id="dwc" type="text" value="0.0.0.255"></label></div></div>
+<div class="card"><p style="margin-top:0">Voz: <span class="res" id="rv">–</span> → <code id="cv"></code></p>
+<p>Video: <span class="res" id="rvid">–</span> → <code id="cvid"></code></p>
+<div class="fb" id="chk"></div></div>
+<h3>Configuración generada</h3>
+<pre><code id="cfg"></code></pre>
+<div class="row"><button class="b" id="cp">Copiar comandos</button><span id="cpm" style="color:var(--mute)"></span></div>
+<details class="card" open><summary>¿Qué más hay que saber además de codec, llamadas y sesiones?</summary><div class="in"><ul>
+<li><b>Velocidad real del enlace WAN.</b> Es el dato clave: la suma de <code>priority</code> + <code>bandwidth</code> no debería pasar del 75 % del enlace (valor por defecto de <code>max-reserved-bandwidth</code> en Cisco). El resto queda para class-default y control.</li>
+<li><b>Interfaz de salida y sentido.</b> La policy se aplica con <code>service-policy output</code> en la interfaz que mira a la WAN.</li>
+<li><b>Redes o VLAN de voz y video</b> (para las ACL VOZ y VIDEO) y qué marcas llegan ya desde los dispositivos (DSCP EF / AF41).</li>
+<li><b>Overhead según la tecnología de enlace.</b> Los valores de la tabla son para Ethernet. En otros enlaces (Frame Relay, PPP) el BW por llamada cambia; con cRTP también.</li>
+<li><b>Intervalo de paquetización</b> (por defecto 20 ms, 50 pps). Si cambia, cambia el overhead y el BW por llamada.</li>
+<li><b>Señalización:</b> SIP/RTCP necesitan una clase CS3 con poco ancho de banda; sin ella compite con datos.</li>
+<li><b>Tráfico de gestión y routing</b> (CS6, CS2), que también debe protegerse.</li>
+<li><b>Hora pico:</b> dimensiona con las llamadas simultáneas máximas, no con las promedio. Más llamadas que las reservadas se degradan todas (el <code>priority</code> descarta el exceso en congestión).</li>
+<li><b>Marcas de capa 2</b> (CoS 802.1p) en la LAN: voz 5, video 4.</li></ul></div></details>
+</section>
+
+<section id="test" hidden>
+<h2>Test de repaso: SIP y QoS</h2>
+<div id="setup" class="card">
+<div class="row">
+<label>Tema<select id="topic"><option value="all">SIP y QoS (todo)</option><option value="sip">Solo SIP</option><option value="qos">Solo QoS</option></select></label>
+<label>Preguntas<select id="count"><option value="10">10</option><option value="20">20</option><option value="999">Todas</option></select></label>
+<button class="b" id="start">Comenzar test</button></div>
+<p style="color:var(--mute);margin:0">Las opciones se mezclan en cada intento y cada respuesta incluye su explicación.</p></div>
+<div id="qbox" class="card" hidden></div>
+<div id="rbox" class="card" hidden></div>
+</section>
+</main>
+<footer>Material basado en los apuntes de Servicios IP (Primavera 2026). Úsalo como repaso, no reemplaza el material del curso.</footer>
+
+<script>
+const Q=[
+["sip","¿Qué RFC define el protocolo SIP?",["RFC 3261","RFC 4566","RFC 792","RFC 826"],0,"SIP está definido en la RFC 3261 (IETF). La RFC 4566 es SDP, la 792 es ICMP y la 826 es ARP."],
+["sip","¿Cuál de estos NO es un método SIP?",["REGISTER","INVITE","CONNECT","OPTIONS"],2,"Los métodos son REGISTER, INVITE, ACK, CANCEL, BYE y OPTIONS. CONNECT es un mensaje de Q.931 (H.323)."],
+["sip","¿Qué indica la respuesta 401 Unauthorized a un REGISTER?",["El usuario no existe","El servidor exige autenticación y el cliente debe repetir el REGISTER con credenciales","El servidor está caído","La llamada fue redirigida"],1,"Es el desafío de autenticación: tras el 401 el teléfono reenvía el REGISTER con sus credenciales y recibe 200 OK."],
+["sip","¿Qué significa un código de respuesta 4xx?",["Provisional","Éxito","Error del cliente","Error del servidor"],2,"1xx provisional, 2xx éxito, 3xx redirección, 4xx error del cliente, 5xx error del servidor, 6xx fallo global."],
+["sip","¿Qué significa 180 Ringing?",["El destino está ocupado","El teléfono destino está sonando","La llamada fue contestada","Se está procesando la petición en el proxy"],1,"180 Ringing es provisional: el usuario B fue localizado y su teléfono suena. Es equivalente a ALERTING en H.323."],
+["sip","Orden correcto de una llamada SIP exitosa:",["INVITE, 100, 180, 200 OK, ACK, RTP, BYE, 200 OK","INVITE, 200 OK, 180, ACK, BYE","REGISTER, INVITE, BYE, ACK","INVITE, ACK, 180, 200 OK, RTP"],0,"INVITE → 100 Trying → 180 Ringing → 200 OK → ACK → media RTP → BYE → 200 OK."],
+["sip","¿Qué función cumple SDP dentro de SIP?",["Transporta la voz","Autentica al usuario","Describe y negocia los parámetros de la media (IP, puerto, codecs)","Registra al usuario"],2,"SDP viaja en el cuerpo del INVITE y del 200 OK. No entrega media; solo negocia. La voz va por RTP."],
+["sip","En SDP, ¿qué línea declara el puerto, el tipo de media y los codecs?",["c=","o=","m=","t="],2,"m=audio 15010 RTP/AVP 0 101 indica tipo, puerto, protocolo y payloads. La línea c= da la dirección IP."],
+["sip","En SDP: a=rtpmap:101 telephone-event/8000 corresponde a:",["Un codec de video","Los tonos DTMF","El codec G.729","Un canal de señalización"],1,"telephone-event es el evento DTMF (tonos de marcación) enviado por RTP."],
+["sip","¿Qué cabecera identifica de forma única una llamada y es igual en todos sus mensajes?",["Via","CSeq","Call-ID","Contact"],2,"Call-ID identifica la llamada/transacción. CSeq numera las peticiones, Via registra la ruta y Contact da la dirección de contacto."],
+["sip","¿Para qué sirve la cabecera Via?",["Indica el transporte y la ruta del request; cada proxy agrega una línea","Define el codec","Identifica al destinatario","Da el largo del cuerpo"],0,"Via muestra el transporte (UDP/TCP) y el camino seguido; las respuestas lo siguen de vuelta."],
+["sip","Un mensaje SIP está formado por:",["Cabecera binaria + payload","Línea de inicio, cabeceras, línea vacía y cuerpo opcional","Solo cabeceras","Una trama HDLC"],1,"SIP es texto plano con el formato genérico de la RFC 2822: start line, headers, línea en blanco y body."],
+["sip","¿Qué servidor SIP responde 302 Moved Temporarily indicando una nueva dirección?",["Registrar","Redirect server","Proxy","Gateway"],1,"El servidor de redirección responde 3xx y el cliente contacta directamente al nuevo destino. El proxy, en cambio, reenvía la petición."],
+["sip","¿Qué protocolo transporta realmente el audio de una llamada SIP?",["SDP","SIP","RTP (con RTCP)","H.245"],2,"RTP sobre UDP transporta la voz; RTCP entrega control y estadísticas."],
+["sip","¿Qué puerto y protocolo usa H.323 (Q.931/H.225) para señalizar la llamada?",["UDP 5060","TCP 1720","TCP 80","UDP 53"],1,"La señalización Q.931 va por TCP al puerto 1720. SIP usa normalmente el 5060."],
+["sip","¿Qué filtro de Wireshark muestra solo los INVITE?",["sip.Method == \"INVITE\"","invite","rtp == invite","ip.proto == sip"],0,"sip.Method == \"INVITE\" filtra por el método. También sirven sip, sdp, rtp o sip.Status-Code == 401."],
+["qos","¿Cuáles son los valores objetivo para voz en un sentido?",["Latencia ≤ 150 ms, jitter ≤ 30 ms, pérdida ≤ 1 %","Latencia ≤ 500 ms, jitter ≤ 100 ms, pérdida ≤ 5 %","Latencia ≤ 50 ms, jitter ≤ 1 ms, pérdida 0 %","Latencia ≤ 250 ms, jitter ≤ 60 ms, pérdida ≤ 3 %"],0,"G.114 recomienda 150 ms unidireccionales; jitter ideal menor a 30 ms y pérdida menor al 1 %."],
+["qos","¿Qué DSCP se usa para la voz?",["AF41 (34)","EF (46)","CS3 (24)","CS1 (8)"],1,"Voz = EF (DSCP 46, IPP 5). AF41 (34) es video interactivo y CS3 (24) es señalización."],
+["qos","¿Qué DSCP corresponde al video interactivo/videoconferencia?",["EF (46)","AF41 (34)","AF21 (18)","0"],1,"AF41 = DSCP 34 = IPP 4."],
+["qos","¿Qué es el jitter?",["La pérdida de paquetes","El retardo total extremo a extremo","La variación en el tiempo de llegada de los paquetes","El ancho de banda disponible"],2,"Jitter es la variación del retardo. Lo causan congestión, pérdida de sincronía o rutas distintas."],
+["qos","Las políticas de QoS entran en acción:",["Siempre, aunque no haya tráfico","Solo en escenarios de congestión","Solo en la LAN","Solo con tráfico TCP"],1,"Si la interfaz no está congestionada, todo el tráfico sale sin diferencias. QoS decide quién pasa primero cuando hay más tráfico del que cabe."],
+["qos","Orden de configuración con MQC:",["policy-map → class-map → service-policy","class-map → policy-map → service-policy","service-policy → class-map → policy-map","class-map → service-policy → policy-map"],1,"Primero se clasifica (class-map), luego se define el tratamiento (policy-map) y al final se aplica (service-policy)."],
+["qos","¿Qué comando de la política crea una cola de prioridad estricta (LLQ) para la voz?",["bandwidth","priority","fair-queue","shape average"],1,"priority crea la cola de baja latencia. bandwidth garantiza ancho de banda a una clase (CBWFQ); fair-queue se usa en class-default."],
+["qos","¿Qué hace CBWFQ?",["Prioriza estrictamente una cola","Asigna ancho de banda garantizado a clases definidas por el usuario","Descarta el exceso de tráfico","Marca el tráfico en capa 2"],1,"CBWFQ extiende WFQ con clases de usuario y ancho de banda por clase. LLQ le suma una cola de prioridad."],
+["qos","¿Dónde se aplica normalmente la política y en qué sentido en una conexión WAN?",["Interfaz hacia la WAN, sentido output","Interfaz LAN, sentido output","Interfaz hacia la WAN, sentido input","En el teléfono IP"],0,"service-policy output en la interfaz que mira a la WAN, donde el ancho de banda es más escaso."],
+["qos","Diferencia entre policing y shaping:",["Son lo mismo","Policing descarta o remarca el exceso; shaping lo guarda en buffer y suaviza el tráfico","Shaping descarta; policing guarda en buffer","Policing solo se usa en voz"],1,"Policing recorta picos (drop/remark). Shaping retrasa el exceso con buffers, lo que agrega retardo."],
+["qos","¿Cuánto BW reservarías en priority para 7 llamadas G.711 (87,2 kbps en Ethernet)?",["560 kbps","611 kbps","700 kbps","87 kbps"],1,"7 × 87,2 = 610,4 kbps, redondeado hacia arriba = 611."],
+["qos","¿Cuál es el BW por llamada con G.729 en Ethernet según la tabla del curso?",["8 kbps","24 kbps","31,2 kbps","87,2 kbps"],2,"G.729 codifica a 8 kbps, pero con cabeceras en Ethernet necesita 31,2 kbps."],
+["qos","¿Qué ocurre con el tráfico sin clasificar en el policy?",["Se descarta","Va a class-default (Best Effort), sin garantía de ancho de banda","Recibe prioridad EF","Se marca como AF41"],1,"class-default atiende el tráfico sin marca; usa lo que no esté garantizado a otras clases."],
+["qos","¿Por qué la pérdida de paquetes de voz no se corrige con retransmisión?",["Porque VoIP usa UDP, que no reenvía paquetes","Porque RTP lo prohíbe","Porque G.711 es sin pérdida","Porque la voz usa TCP"],0,"UDP no es orientado a conexión y un paquete tardío ya no sirve en tiempo real."],
+["qos","La escala MOS (P.800) se usa para medir:",["Ancho de banda","La calidad percibida de la voz, de 1 a 5","El jitter en ms","La cantidad de llamadas"],1,"MOS es una medida subjetiva: 5 excelente, 4 buena, 3 aceptable, 2 pobre, 1 mala."],
+["qos","¿Qué PHB/DSCP corresponde a la señalización de llamadas?",["CS3 (24)","EF (46)","AF11 (10)","CS6 (48)"],0,"Call Signaling = CS3 (DSCP 24, IPP 3)."]
+];
+const $=s=>document.querySelector(s);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==b.dataset.t);
+ scrollTo(0,0)});
+// calculadora
+const ids=['codec','calls','vid','vbw','sig','link','ifn','pname','vsub','vwc','dsub','dwc'];
+function calc(){
+ const n=Math.max(1,+$('#calls').value||1),bw=+$('#codec').value,v=Math.max(0,+$('#vid').value||0),vb=Math.max(0,+$('#vbw').value||0),sg=Math.max(0,+$('#sig').value||0),lk=Math.max(1,+$('#link').value||1);
+ const vo=n*bw,vp=Math.ceil(vo),vv=Math.round(v*vb),tot=vp+vv+sg,lim=lk*0.75,pc=tot/lk*100;
+ $('#rv').textContent=vo.toFixed(1)+' kbps';$('#cv').textContent='priority '+vp;
+ $('#rvid').textContent=vv+' kbps';$('#cvid').textContent='bandwidth '+vv;
+ const ok=tot<=lim,c=$('#chk');
+ c.style.background=ok?'var(--okbg)':'var(--badbg)';
+ c.innerHTML=`<b>${ok?'Cabe en el enlace.':'No cabe.'}</b> Reservado: ${tot} kbps (${pc.toFixed(1)} % de ${lk} kbps). Límite recomendado (75 %): ${Math.floor(lim)} kbps.`+(ok?` Quedan ${Math.floor(lim-tot)} kbps reservables.`:` Excede en ${Math.ceil(tot-lim)} kbps: reduce llamadas o video, usa un codec más liviano, sube el enlace o ajusta <code>max-reserved-bandwidth</code> con criterio.`);
+ const g=k=>$('#'+k).value.trim();
+ let t=`ip access-list extended VOZ\n permit ip ${g('vsub')} ${g('vwc')} any\n deny ip any any\n!\nip access-list extended VIDEO\n permit ip ${g('dsub')} ${g('dwc')} any\n deny ip any any\n!\n`;
+ t+=`class-map match-any qos-voz\n match access-group name VOZ\n match ip dscp ef\n!\nclass-map match-all qos-video\n match access-group name VIDEO\n match ip dscp af41\n!\n`;
+ if(sg>0)t+=`class-map match-any qos-senal\n match ip dscp cs3\n!\n`;
+ t+=`policy-map ${g('pname')}\n class qos-voz\n  priority ${vp}\n  set ip dscp ef\n`;
+ if(v>0)t+=` class qos-video\n  bandwidth ${vv}\n  set ip dscp af41\n`;
+ if(sg>0)t+=` class qos-senal\n  bandwidth ${sg}\n  set ip dscp cs3\n`;
+ t+=` class class-default\n  fair-queue\n!\ninterface ${g('ifn')}\n service-policy output ${g('pname')}\n!\n`;
+ t+=`! Verificar:\n! show class-map\n! show policy-map\n! show policy-map interface ${g('ifn')}`;
+ $('#cfg').textContent=t}
+ids.forEach(i=>$('#'+i).oninput=calc);calc();
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#cfg').textContent);$('#cpm').textContent='Copiado.'}catch(e){$('#cpm').textContent='Selecciona el texto y copia con Ctrl+C.'}};
+// test
+let set,i,score,wrong,cur;
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function start(list){set=shuf(list);i=0;score=0;wrong=[];$('#setup').hidden=true;$('#rbox').hidden=true;$('#qbox').hidden=false;show()}
+$('#start').onclick=()=>{const t=$('#topic').value,n=+$('#count').value;start(Q.filter(q=>t==='all'||q[0]===t).slice(0,999).sort(()=>Math.random()-.5).slice(0,n))};
+function show(){const q=set[i];cur=shuf(q[2].map((t,k)=>({t,ok:k===q[3]})));
+ const b=$('#qbox');b.innerHTML=`<div class="meta"><span>Pregunta ${i+1} de ${set.length}</span><span>Correctas: ${score}</span></div><div class="bar"><i style="width:${i/set.length*100}%"></i></div><div class="q">${q[1]}</div><div id="opts"></div><div id="fb"></div>`;
+ cur.forEach((o,k)=>{const e=document.createElement('button');e.className='opt';e.textContent=o.t;e.onclick=()=>answer(k);$('#opts').append(e)});$('#opts button').focus({preventScroll:true})}
+function answer(k){const q=set[i],ok=cur[k].ok;if(ok)score++;else wrong.push(q);
+ document.querySelectorAll('#opts .opt').forEach((e,j)=>{e.disabled=true;if(cur[j].ok)e.classList.add('ok');else if(j===k)e.classList.add('no')});
+ $('#fb').innerHTML=`<div class="fb"><b>${ok?'Correcto.':'Incorrecto.'}</b> ${q[4]}</div><button class="b" id="nx">${i+1<set.length?'Siguiente pregunta':'Ver resultado'}</button>`;
+ $('#nx').onclick=()=>{i++;i<set.length?show():finish()};$('#nx').focus()}
+function finish(){$('#qbox').hidden=true;const r=$('#rbox'),p=Math.round(score/set.length*100);r.hidden=false;
+ r.innerHTML=`<div class="big">${score}/${set.length}</div><p>${p}% de respuestas correctas. ${p>=85?'Vas muy bien preparado.':p>=60?'Buen avance: repasa las que fallaste.':'Repasa el resumen de SIP y QoS y vuelve a intentarlo.'}</p>
+ ${wrong.length?`<h3>Para repasar</h3>${wrong.map(q=>`<div class="fb"><b>${q[1]}</b><br>Respuesta: ${q[2][q[3]]}<br><span style="color:var(--mute)">${q[4]}</span></div>`).join('')}`:''}
+ <div class="row">${wrong.length?'<button class="b" id="rw">Repetir las falladas</button>':''}<button class="b s" id="again">Nuevo test</button></div>`;
+ if(wrong.length)$('#rw').onclick=()=>start(wrong);$('#again').onclick=()=>{r.hidden=true;$('#setup').hidden=false}}
+</script>
+</body>
+</html>

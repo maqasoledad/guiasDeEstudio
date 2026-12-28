@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FuzzySignal — Evaluación Borrosa de la Calidad Wi-Fi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js para gráficos interactivos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Plugin de anotaciones para Chart.js (umbrales técnicos y líneas verticales) -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              950: '#0b1120',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados para sliders técnicos y scrollbars */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #0284c7;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background-color: #0369a1;
+    }
+    .formula-card {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20">
+            <!-- Icono Wi-Fi + Ondas Difusas SVG -->
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-lg tracking-tight">Fuzzy<span class="text-sky-400">Signal</span></span>
+              <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">ABPro Etapa 1 & 2</span>
+            </div>
+            <p class="text-xs text-slate-400 hidden md:block">Vectores y Sistemas Borrosos en Telecomunicaciones</p>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+          <a href="#resumen" class="hover:text-sky-400 transition">Contexto</a>
+          <a href="#simulador" class="hover:text-sky-400 transition">Simulador Mamdani</a>
+          <a href="#pertenencia" class="hover:text-sky-400 transition">Funciones μ(x)</a>
+          <a href="#comparativa" class="hover:text-sky-400 transition">Anexo D & Mapa</a>
+          <a href="#implementacion" class="hover:text-sky-400 transition">Excel & Python</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 hidden sm:inline">Autores:</span>
+          <span class="text-xs font-medium bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-200">
+            M. Salazar & Y. Lopez
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. ENCABEZADO Y RESUMEN EJECUTIVO -->
+  <section id="resumen" class="relative overflow-hidden bg-slate-900 text-white pt-10 pb-14 border-b border-slate-800">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 28px 28px;"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Sistema de Inferencia Borrosa Tipo Mamdani • Sede Educativa
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+            Evaluación Borrosa de la Calidad de Conexión <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">Inalámbrica Wi-Fi</span>
+          </h1>
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+            <strong>FuzzySignal</strong> modela cómo perciben realmente estudiantes y docentes la red Wi-Fi: de forma gradual y multifactorial. Integra intensidad de señal (<strong>RSSI</strong>), relación señal-ruido (<strong>SNR</strong>) y <strong>ocupación del canal</strong> en un índice único de <strong>0 a 100</strong>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#simulador" class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/25 transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Probar Simulador en Vivo
+            </a>
+            <a href="#comparativa" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition">
+              Ver Casos Críticos (P3, P4, P5)
+            </a>
+          </div>
+        </div>
+
+        <!-- Comparativa Problemática vs Solución -->
+        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+          <div class="bg-slate-800/80 border border-rose-500/30 rounded-2xl p-5 backdrop-blur-sm">
+            <div class="flex items-center gap-2.5 text-rose-400 font-bold text-sm mb-2">
+              <span class="p-1.5 rounded-lg bg-rose-500/15">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </span>
+              Problemática: Umbrales Rígidos (1 Variable)
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Hoy la red se evalúa solo por RSSI con cortes bruscos (ej. ≥ −67 dBm = Buena). Dos aulas con −62 dBm reciben «Buena» aunque una tenga <strong>85 % de saturación del canal</strong> y sufran cortes en evaluaciones en línea.
+            </p>
+          </div>
+
+          <div class="bg-slate-800/80 border border-emerald-500/30 rounded-2xl p-5 backdrop-blur-sm">
+            <div class="flex items-center gap-2.5 text-emerald-400 font-bold text-sm mb-2">
+              <span class="p-1.5 rounded-lg bg-emerald-500/15">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              Solución: Motor Mamdani Multivariable (ℝ³)
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Representa cada punto como vector <span class="font-mono text-sky-300">x = (RSSI, SNR, Ocupación)</span>, aplica 9 reglas SI–ENTONCES ancladas en criterios técnicos de <strong>Cisco</strong> y defuzzifica por centroide discreto (<span class="font-mono text-emerald-300">0–100</span>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
+
+    <!-- 2. SIMULADOR INTERACTIVO EN TIEMPO REAL -->
+    <section id="simulador" class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Laboratorio Interactivo</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Simulador Mamdani y Operaciones Vectoriales</h2>
+          <p class="text-sm text-slate-600 mt-1">Ajusta las variables medidas en el punto de acceso o selecciona un punto del Anexo D para observar los 4 pasos del cálculo en vivo.</p>
+        </div>
+
+        <!-- Botones de carga rápida Anexo D -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 px-2">Cargar Anexo D:</span>
+          <button onclick="loadPreset(-52, 38, 15, 'P1')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition" data-preset="P1">P1</button>
+          <button onclick="loadPreset(-72, 22, 35, 'P2')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition" data-preset="P2">P2 (Ejemplo)</button>
+          <button onclick="loadPreset(-66, 27, 55, 'P3')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition" data-preset="P3">P3*</button>
+          <button onclick="loadPreset(-78, 18, 45, 'P4')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition" data-preset="P4">P4*</button>
+          <button onclick="loadPreset(-62, 32, 85, 'P5')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition" data-preset="P5">P5*</button>
+          <button onclick="loadPreset(-85, 12, 30, 'P6')" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 transition" data-preset="P6">P6</button>
+        </div>
+      </div>
+
+      <!-- Controles + Resultado Principal -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Columna Izquierda: Sliders de Entrada -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              Vector de Entrada <span class="font-mono text-sky-700">x = (x₁, x₂, x₃)</span>
+            </h3>
+            <span id="active-preset-badge" class="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">Punto P2</span>
+          </div>
+
+          <!-- Slider 1: RSSI -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="slider-rssi" class="text-sm font-semibold text-slate-700">x₁: Intensidad de Señal (RSSI)</label>
+              <span id="val-rssi" class="font-mono font-bold text-base px-2.5 py-0.5 rounded-lg bg-slate-900 text-sky-400">-72 dBm</span>
+            </div>
+            <input id="slider-rssi" type="range" min="-100" max="-30" step="1" value="-72" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>-100 dBm (Mala)</span>
+              <span>-80</span>
+              <span>-67</span>
+              <span>-30 dBm (Óptima)</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: SNR -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="slider-snr" class="text-sm font-semibold text-slate-700">x₂: Relación Señal-Ruido (SNR)</label>
+              <span id="val-snr" class="font-mono font-bold text-base px-2.5 py-0.5 rounded-lg bg-slate-900 text-emerald-400">22 dB</span>
+            </div>
+            <input id="slider-snr" type="range" min="0" max="50" step="1" value="22" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0 dB (Baja)</span>
+              <span>20 dB</span>
+              <span>25 dB</span>
+              <span>50 dB (Alta)</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Ocupación -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <label for="slider-ocup" class="text-sm font-semibold text-slate-700">x₃: Ocupación del Canal</label>
+              <span id="val-ocup" class="font-mono font-bold text-base px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-400">35 %</span>
+            </div>
+            <input id="slider-ocup" type="range" min="0" max="100" step="1" value="35" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0 % (Libre)</span>
+              <span>30 %</span>
+              <span>70 %</span>
+              <span>100 % (Saturado)</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+            <span>* Puntos P3, P4 y P5 cambian de categoría frente al método rígido.</span>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Panel de Resultados Comparados -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Tarjeta Resultado Borroso -->
+            <div id="fuzzy-result-card" class="rounded-2xl p-5 border-2 border-amber-300 bg-amber-50/60 transition-all">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Índice Borroso (Mamdani)</span>
+                <span class="text-xs font-mono text-slate-500">Centroide z*</span>
+              </div>
+              <div class="flex items-baseline gap-3 my-2">
+                <span id="fuzzy-score" class="text-5xl font-black font-mono tracking-tight text-slate-900">57.1</span>
+                <span class="text-sm font-semibold text-slate-500">/ 100</span>
+              </div>
+              <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-200/70">
+                <span class="text-xs text-slate-600 font-medium">Clasificación:</span>
+                <span id="fuzzy-label-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-amber-500 text-white shadow-sm">
+                  Regular
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2">Escala: &lt; 40 Mala • 40 a &lt; 70 Regular • ≥ 70 Buena</p>
+            </div>
+
+            <!-- Tarjeta Comparación Umbral Rígido -->
+            <div class="rounded-2xl p-5 border border-slate-200 bg-slate-50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Método Tradicional (Rígido)</span>
+                  <span class="text-xs font-mono text-slate-500">Solo RSSI</span>
+                </div>
+                <div class="my-3 flex items-center gap-3">
+                  <span id="rigid-label-badge" class="px-3.5 py-1.5 rounded-xl text-sm font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300">
+                    Regular
+                  </span>
+                  <span id="rigid-rule-desc" class="text-xs text-slate-500 font-mono">(-80 ≤ RSSI &lt; -67)</span>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-700">¿Cambia de categoría?</span>
+                  <span id="category-change-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700">
+                    No (Coinciden)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explicación Dinámica de Diagnóstico -->
+          <div id="diagnostic-box" class="rounded-xl bg-slate-900 text-slate-200 p-4 border border-slate-800 flex items-start gap-3.5">
+            <div class="p-2 rounded-lg bg-sky-500/20 text-sky-400 shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="text-xs sm:text-sm leading-relaxed">
+              <span class="font-bold text-white block mb-0.5">Diagnóstico Técnico del Punto:</span>
+              <span id="diagnostic-text">Cargando análisis del punto...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESGLOSE MATEMÁTICO PASO A PASO -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- PASO 1: OPERACIONES VECTORIALES -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm formula-card space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+              Operaciones Vectoriales en ℝ³ (Línea Base)
+            </h3>
+            <span class="text-xs font-mono text-slate-400">Pregunta 1</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-slate-500 font-medium mb-1">Vector Original <span class="font-mono">x</span></div>
+              <div id="vec-x" class="font-mono font-bold text-sm text-slate-900">(-72, 22, 35)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="text-slate-500 font-medium mb-1">Normalizado Mín–Máx <span class="font-mono">x′</span></div>
+              <div id="vec-x-prime" class="font-mono font-bold text-sm text-sky-700">(0.40, 0.44, 0.35)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/80 sm:col-span-2">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-indigo-900 font-semibold">Vector de Adecuación <span class="font-mono">x″ = (x′₁, x′₂, 1 − x′₃)</span></span>
+                <span class="text-[11px] text-indigo-600">Invierte ocupación</span>
+              </div>
+              <div id="vec-x-double" class="font-mono font-bold text-base text-indigo-950">(0.40, 0.44, 0.65)</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-slate-900 text-white">
+              <div class="text-[11px] text-slate-400">Norma <span class="font-mono">‖x″‖</span></div>
+              <div id="vec-norm" class="font-mono font-bold text-lg text-sky-400 mt-0.5">0.88</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Máx. √3 ≈ 1.73</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 text-white">
+              <div class="text-[11px] text-slate-400">Producto <span class="font-mono">w · x″</span></div>
+              <div id="vec-dot" class="font-mono font-bold text-lg text-emerald-400 mt-0.5">47.7</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">w=(0.4, 0.35, 0.25)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 text-white">
+              <div class="text-[11px] text-slate-400">Dist. Ideal <span class="font-mono">d(1,1,1)</span></div>
+              <div id="vec-dist" class="font-mono font-bold text-lg text-amber-400 mt-0.5">0.89</div>
+              <div id="vec-dist-rel" class="text-[10px] text-slate-400 mt-0.5">52 % del máx.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 2: FUZZIFICACIÓN -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+              Fuzzificación: Grados de Pertenencia μ(x)
+            </h3>
+            <span class="text-xs font-mono text-slate-400">Suma μ = 1.00</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <!-- RSSI μ -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex justify-between font-semibold text-slate-700 mb-2">
+                <span>RSSI (<span id="fuzz-rssi-val" class="font-mono">-72 dBm</span>)</span>
+                <span class="text-slate-400 font-mono">trapmf / trimf</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 font-mono">
+                <div class="bg-white p-2 rounded-lg border border-rose-100">
+                  <span class="text-rose-600 block text-[11px]">μ Mala</span>
+                  <span id="mu-rssi-mala" class="font-bold text-sm text-slate-900">0.00</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-amber-100">
+                  <span class="text-amber-600 block text-[11px]">μ Media</span>
+                  <span id="mu-rssi-media" class="font-bold text-sm text-slate-900">0.81</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-emerald-100">
+                  <span class="text-emerald-600 block text-[11px]">μ Buena</span>
+                  <span id="mu-rssi-buena" class="font-bold text-sm text-slate-900">0.19</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SNR μ -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex justify-between font-semibold text-slate-700 mb-2">
+                <span>SNR (<span id="fuzz-snr-val" class="font-mono">22 dB</span>)</span>
+                <span class="text-slate-400 font-mono">trapmf / trimf</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 font-mono">
+                <div class="bg-white p-2 rounded-lg border border-rose-100">
+                  <span class="text-rose-600 block text-[11px]">μ Baja</span>
+                  <span id="mu-snr-baja" class="font-bold text-sm text-slate-900">0.00</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-amber-100">
+                  <span class="text-amber-600 block text-[11px]">μ Media</span>
+                  <span id="mu-snr-media" class="font-bold text-sm text-slate-900">0.80</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-emerald-100">
+                  <span class="text-emerald-600 block text-[11px]">μ Alta</span>
+                  <span id="mu-snr-alta" class="font-bold text-sm text-slate-900">0.20</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ocupación μ -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex justify-between font-semibold text-slate-700 mb-2">
+                <span>Ocupación (<span id="fuzz-ocup-val" class="font-mono">35 %</span>)</span>
+                <span class="text-slate-400 font-mono">trapmf / trimf</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 font-mono">
+                <div class="bg-white p-2 rounded-lg border border-emerald-100">
+                  <span class="text-emerald-600 block text-[11px]">μ Baja</span>
+                  <span id="mu-ocup-baja" class="font-bold text-sm text-slate-900">0.25</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-amber-100">
+                  <span class="text-amber-600 block text-[11px]">μ Media</span>
+                  <span id="mu-ocup-media" class="font-bold text-sm text-slate-900">0.75</span>
+                </div>
+                <div class="bg-white p-2 rounded-lg border border-rose-100">
+                  <span class="text-rose-600 block text-[11px]">μ Alta</span>
+                  <span id="mu-ocup-alta" class="font-bold text-sm text-slate-900">0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3: BASE DE 9 REGLAS SI-ENTONCES -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+              Inferencia: 9 Reglas SI–ENTONCES (Anexo B)
+            </h3>
+            <span class="text-xs font-mono text-slate-500">Y = mín • Agreg. = máx</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2 font-semibold">Regla</th>
+                  <th class="py-2 px-2 font-semibold">Antecedente (SI)</th>
+                  <th class="py-2 px-2 font-semibold">Salida</th>
+                  <th class="py-2 pl-2 text-right font-semibold">Fuerza α</th>
+                </tr>
+              </thead>
+              <tbody id="rules-tbody" class="divide-y divide-slate-100">
+                <!-- Generado dinámicamente por JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Agregación Resultante -->
+          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-slate-700">Agregación (máx):</span>
+            <div class="flex gap-2 font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Mala: <strong id="agg-mala">0.00</strong></span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">Regular: <strong id="agg-regular">0.80</strong></span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Buena: <strong id="agg-buena">0.19</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 4: DEFUZZIFICACIÓN POR CENTROIDE DISCRETO -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                Defuzzificación por Centroide Discreto
+              </h3>
+              <span class="text-xs font-mono text-slate-500">zᵢ = 5i (i = 0..20)</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Área agregada recortada y centro de masa <span class="font-mono font-semibold text-slate-700">z* = Σ μ(zᵢ)·zᵢ / Σ μ(zᵢ)</span>
+            </p>
+          </div>
+
+          <!-- Gráfico del Centroide -->
+          <div class="relative h-56 w-full">
+            <canvas id="centroidChart"></canvas>
+          </div>
+
+          <!-- Sumatorias y Tabla Discreta Colapsable -->
+          <div class="space-y-2">
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono text-xs text-center">
+              <div>
+                <span class="text-slate-400 block text-[10px]">Σ μ(zᵢ)</span>
+                <span id="sum-mu" class="font-bold text-slate-800">5.925</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">Σ μ(zᵢ)·zᵢ</span>
+                <span id="sum-muz" class="font-bold text-slate-800">338.44</span>
+              </div>
+              <div class="bg-sky-600 text-white rounded-lg py-1">
+                <span class="text-sky-100 block text-[10px]">Centroide z*</span>
+                <span id="centroid-val-mini" class="font-extrabold text-sm">57.1</span>
+              </div>
+            </div>
+
+            <details class="group text-xs">
+              <summary class="cursor-pointer font-semibold text-sky-700 hover:text-sky-800 select-none flex items-center gap-1 py-1">
+                <span>Ver tabla de valores discretos zᵢ = 0, 5, 10, ..., 100 (Anexo C)</span>
+                <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <div class="mt-2 max-h-48 overflow-y-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-right font-mono text-[11px]">
+                  <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                    <tr>
+                      <th class="py-1.5 px-2 text-center">zᵢ</th>
+                      <th class="py-1.5 px-2">μ Mala</th>
+                      <th class="py-1.5 px-2">μ Reg.</th>
+                      <th class="py-1.5 px-2">μ Buena</th>
+                      <th class="py-1.5 px-2 font-bold text-slate-900">μ Agreg.</th>
+                      <th class="py-1.5 px-2">μ · zᵢ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="discrete-tbody" class="divide-y divide-slate-100">
+                    <!-- Generado dinámicamente por JS -->
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GRÁFICOS INTERACTIVOS DE FUNCIONES DE PERTENENCIA (ANEXO A) -->
+    <section id="pertenencia" class="space-y-6 pt-4 border-t border-slate-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Anexo A • Parámetros Validados (Cisco 2020; 2022)</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Funciones de Pertenencia Triangulares y Trapezoidales</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Las líneas punteadas verticales señalan los umbrales técnicos publicados donde los conjuntos contiguos se cruzan en <span class="font-mono font-semibold">μ = 0.5</span>. La línea azul sólida muestra el valor actual del simulador.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Gráfico 1: RSSI -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">1. Intensidad de Señal — RSSI (dBm)</h3>
+              <p class="text-[11px] text-slate-500">Cruces técnicos en −80 dBm (datos básicos) y −67 dBm (voz/video)</p>
+            </div>
+            <span id="badge-chart-rssi" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">-72 dBm</span>
+          </div>
+          <div class="h-56">
+            <canvas id="chartRSSI"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: SNR -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">2. Relación Señal-Ruido — SNR (dB)</h3>
+              <p class="text-[11px] text-slate-500">Umbral en 20 dB (datos) y cruce en 25 dB (tiempo real)</p>
+            </div>
+            <span id="badge-chart-snr" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">22 dB</span>
+          </div>
+          <div class="h-56">
+            <canvas id="chartSNR"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Ocupación -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">3. Ocupación / Utilización del Canal (%)</h3>
+              <p class="text-[11px] text-slate-500">Cruce en 30 % (óptimo &lt; 40 %) y saturación desde 70 %</p>
+            </div>
+            <span id="badge-chart-ocup" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">35 %</span>
+          </div>
+          <div class="h-56">
+            <canvas id="chartOcup"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 4: Salida Calidad -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">4. Variable de Salida — Índice de Calidad (0–100)</h3>
+              <p class="text-[11px] text-slate-500">Partición uniforme: Mala (0,0,25,50), Regular (25,50,75), Buena (50,75,100,100)</p>
+            </div>
+            <span id="badge-chart-out" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white">z* = 57.1</span>
+          </div>
+          <div class="h-56">
+            <canvas id="chartOutput"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TABLA COMPARATIVA ANEXO D Y MAPA DE CALOR DE LA SEDE -->
+    <section id="comparativa" class="space-y-6 pt-4 border-t border-slate-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Anexo D • Validación y Toma de Decisiones TI</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Comparativa: Umbrales Rígidos vs. Sistema Borroso y Mapa de Calor</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Haz clic en cualquier punto de medición (<strong>P1 a P6</strong>) o zona de la sede para cargarlo en el simulador. Observa cómo <strong>P3, P4 y P5</strong> cambian de categoría al considerar SNR y saturación del canal.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <!-- Tabla Comparativa Anexo D -->
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+          <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-base">Puntos de Medición de Referencia (Anexo D)</h3>
+            <span class="text-xs text-slate-500">Clic en una fila para simular</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase">
+                  <th class="py-3 px-4 font-bold">Punto</th>
+                  <th class="py-3 px-3 font-bold text-right">RSSI</th>
+                  <th class="py-3 px-3 font-bold text-right">SNR</th>
+                  <th class="py-3 px-3 font-bold text-right">Ocup.</th>
+                  <th class="py-3 px-3 font-bold text-right">Índice z*</th>
+                  <th class="py-3 px-3 font-bold">Borroso</th>
+                  <th class="py-3 px-3 font-bold">Rígido</th>
+                  <th class="py-3 px-4 font-bold text-center">¿Cambia?</th>
+                </tr>
+              </thead>
+              <tbody id="anexo-d-tbody" class="divide-y divide-slate-100">
+                <!-- Se llena con JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 bg-amber-50/80 border-t border-amber-200/70 text-xs text-amber-900 leading-relaxed">
+            <strong>Hallazgo clave:</strong> En <strong>P3</strong> (−66 dBm, 55 % ocup.) y <strong>P5</strong> (−62 dBm, 85 % ocup.), la señal RSSI es buena, pero la congestión del canal degrada la experiencia real a <em>Regular</em>. En <strong>P4</strong> (−78 dBm, SNR 18 dB), el ruido bajo 20 dB lleva la calidad a <em>Mala</em>.
+          </div>
+        </div>
+
+        <!-- Mapa de Calor de la Sede Educativa -->
+        <div class="xl:col-span-5 bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 shadow-lg flex flex-col justify-between space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base text-white flex items-center gap-2">
+                <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+                Mapa de Calor — Espacios de la Sede
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Visualización espacial para reubicación estratégica de Access Points (AP)</p>
+            </div>
+          </div>
+
+          <!-- Plano / Cuadrícula de 6 Zonas -->
+          <div id="heatmap-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-3 my-auto">
+            <!-- Generado dinámicamente por JS -->
+          </div>
+
+          <!-- Leyenda del Mapa de Calor -->
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Mala (&lt;40)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Regular (40–69)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Buena (≥70)</span>
+            </div>
+            <span class="text-sky-400 font-medium">Clic para inspeccionar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. IMPLEMENTACIÓN TÉCNICA (EXCEL & PYTHON) + REFERENCIAS Y BITÁCORA -->
+    <section id="implementacion" class="space-y-6 pt-4 border-t border-slate-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Anexo E & Fundamentación Técnica</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Implementación en Excel, Python (<span class="font-mono text-sky-700">scikit-fuzzy</span>) y Bitácora</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Herramientas accesibles y reproducibles empleadas para validar el cálculo del centroide discreto y documentar el avance entre Etapa 1 y Etapa 2.
+        </p>
+      </div>
+
+      <!-- Pestañas de Código / Excel / Fundamentación -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex flex-wrap border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2">
+          <button onclick="switchTab('python')" id="tab-btn-python" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-sky-700 border-t border-x border-slate-200 -mb-px transition">
+            Script Python (scikit-fuzzy)
+          </button>
+          <button onclick="switchTab('excel')" id="tab-btn-excel" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            Fórmulas Planilla Excel
+          </button>
+          <button onclick="switchTab('fuentes')" id="tab-btn-fuentes" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            Fuentes Técnicas & Evolución
+          </button>
+          <button onclick="switchTab('bitacora')" id="tab-btn-bitacora" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+            Bitácora Colaborativa (Tabla 3)
+          </button>
+        </div>
+
+        <!-- Contenido Pestaña 1: Python -->
+        <div id="tab-content-python" class="p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">Anexo E — Script de Verificación en Python</h4>
+              <p class="text-xs text-slate-500">Automatiza el cálculo para múltiples puntos de medición usando <code class="font-mono text-sky-700">numpy</code> y <code class="font-mono text-sky-700">skfuzzy</code>.</p>
+            </div>
+            <button onclick="copyCode('python-code-block', this)" class="self-start sm:self-auto px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copiar código</span>
+            </button>
+          </div>
+
+          <pre id="python-code-block" class="bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto font-mono text-xs leading-relaxed border border-slate-800">import numpy as np
+import skfuzzy as fuzz
+
+def evaluar(rssi, snr, ocup):
+    f = lambda x, mf, p: float(mf(np.array([x]), p)[0])
+    R = dict(mala=f(rssi, fuzz.trapmf, [-100, -100, -85, -75]),
+             media=f(rssi, fuzz.trimf, [-85, -75, -59]),
+             buena=f(rssi, fuzz.trapmf, [-75, -59, -30, -30]))
+    S = dict(baja=f(snr, fuzz.trapmf, [0, 0, 10, 20]),
+             media=f(snr, fuzz.trimf, [10, 20, 30]),
+             alta=f(snr, fuzz.trapmf, [20, 30, 50, 50]))
+    O = dict(baja=f(ocup, fuzz.trapmf, [0, 0, 20, 40]),
+             media=f(ocup, fuzz.trimf, [20, 40, 70]),
+             alta=f(ocup, fuzz.trapmf, [40, 70, 100, 100]))
+    # reglas: AND = min, agregacion = max
+    mala = max(R['mala'], S['baja'], min(O['alta'], R['media']))
+    regular = max(min(R['media'], S['media']), min(R['media'], S['alta']),
+                  min(R['buena'], S['media']),
+                  min(R['buena'], S['alta'], O['alta']))
+    buena = max(min(R['buena'], S['alta'], O['baja']),
+                min(R['buena'], S['alta'], O['media']))
+    z = np.arange(0, 101, 5)                       # z_i = 5i, i = 0..20
+    agg = np.fmax(np.fmin(mala, fuzz.trapmf(z, [0, 0, 25, 50])),
+          np.fmax(np.fmin(regular, fuzz.trimf(z, [25, 50, 75])),
+                  np.fmin(buena, fuzz.trapmf(z, [50, 75, 100, 100]))))
+    return (z * agg).sum() / agg.sum()             # centroide discreto
+
+print(round(evaluar(-72, 22, 35), 1))   # Resultado: 57.1</pre>
+        </div>
+
+        <!-- Contenido Pestaña 2: Excel -->
+        <div id="tab-content-excel" class="hidden p-6 space-y-4">
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm">Implementación en Planilla Excel (Respuesta Pregunta 4)</h4>
+            <p class="text-xs text-slate-500">Fórmulas nativas sin complementos externos para fuzzificación, inferencia Mamdani y defuzzificación.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="font-bold text-emerald-700 uppercase tracking-wider block">1. Función Triangular (a, b, c)</span>
+              <code class="block bg-white p-2.5 rounded-lg border border-slate-200 font-mono text-slate-800 select-all">
+                =MAX(0; MIN((x - a)/(b - a); (c - x)/(c - b)))
+              </code>
+              <p class="text-slate-500">Calcula el grado de pertenencia <span class="font-mono">μ</span> para las etiquetas <em>Media</em> y <em>Regular</em>.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="font-bold text-emerald-700 uppercase tracking-wider block">2. Función Trapezoidal (a, b, c, d)</span>
+              <code class="block bg-white p-2.5 rounded-lg border border-slate-200 font-mono text-slate-800 select-all">
+                =MAX(0; MIN((x - a)/(b - a); 1; (d - x)/(d - c)))
+              </code>
+              <p class="text-slate-500">Modela los extremos planos (<em>Mala/Baja</em> y <em>Buena/Alta</em>).</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="font-bold text-sky-700 uppercase tracking-wider block">3. Reglas SI–ENTONCES y Agregación</span>
+              <code class="block bg-white p-2.5 rounded-lg border border-slate-200 font-mono text-slate-800 select-all">
+                Regla Y: =MIN(μ1; μ2; μ3)  |  Agregación: =MAX(R_i; R_j)
+              </code>
+              <p class="text-slate-500">Operador intersección con <span class="font-mono">MIN</span> y unión de consecuentes con <span class="font-mono">MAX</span>.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <span class="font-bold text-amber-700 uppercase tracking-wider block">4. Centroide Discreto (zᵢ = 5i)</span>
+              <code class="block bg-white p-2.5 rounded-lg border border-slate-200 font-mono text-slate-800 select-all">
+                =SUMAPRODUCTO(z0:z20; μ_agg0:μ_agg20) / SUMA(μ_agg0:μ_agg20)
+              </code>
+              <p class="text-slate-500">Entrega el índice final <span class="font-mono">z* ∈ [0, 100]</span> y aplica formato condicional para el mapa de calor.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenido Pestaña 3: Fuentes Técnicas -->
+        <div id="tab-content-fuentes" class="hidden p-6 space-y-4 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <h4 class="font-bold text-slate-900">Evolución Etapa 1 → Etapa 2</h4>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                En la Etapa 1 se propusieron parámetros preliminares para RSSI (<span class="font-mono">-100, -100, -85, -70</span>). En la Etapa 2 se calibraron todas las funciones con documentación técnica de fabricantes (Cisco Systems, 2020; 2022) y SonicWall (2019), logrando que los conjuntos contiguos se crucen exactamente en <span class="font-mono">μ = 0.5</span> en los umbrales operativos (−80 dBm, −67 dBm, 25 dB y 30 % ocupación).
+              </p>
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+                <strong>Control de discretización:</strong> Con malla de paso 5 (<span class="font-mono">zᵢ = 5i</span>) se obtiene <strong>57.1</strong>; con malla de paso 1 en <span class="font-mono">scikit-fuzzy</span> se obtiene <strong>56.4</strong> (variación mínima por resolución de malla).
+              </div>
+            </div>
+            <div class="space-y-2">
+              <h4 class="font-bold text-slate-900">Referencias Bibliográficas y Normativas</h4>
+              <ul class="space-y-1.5 text-xs text-slate-600 list-disc pl-4">
+                <li><strong>Cisco Systems (2020; 2022):</strong> <em>Enterprise best practices for wireless LAN</em> (−67 dBm voz/video, SNR ≥ 25 dB, utilización del canal &lt; 40 %).</li>
+                <li><strong>Zadeh, L. A. (1965):</strong> <em>Fuzzy sets</em>. Information and Control, 8(3), 338–353.</li>
+                <li><strong>Mamdani, E. H., & Assilian, S. (1975):</strong> <em>An experiment in linguistic synthesis with a fuzzy logic controller</em>.</li>
+                <li><strong>Ross, T. J. (2010):</strong> <em>Fuzzy logic with engineering applications</em> (3.ª ed.). Wiley.</li>
+                <li><strong>Lay, D. C. et al. (2016) & Han, J. et al. (2012):</strong> Vectores en ℝⁿ, producto interior, distancia euclidiana y normalización mín–máx.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenido Pestaña 4: Bitácora Colaborativa -->
+        <div id="tab-content-bitacora" class="hidden p-6">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th class="py-2.5 px-3 font-bold">Tiempo</th>
+                  <th class="py-2.5 px-3 font-bold">Descripción de la Tarea / Acción</th>
+                  <th class="py-2.5 px-3 font-bold">Responsable</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 1</td><td class="py-2 px-3">Definición de variables (RSSI, SNR, ocupación) y rangos de normalización.</td><td class="py-2 px-3">Macarena Salazar y Yerco Lopez</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 1</td><td class="py-2 px-3">Búsqueda de fuentes técnicas (Cisco, SonicWall, álgebra lineal y lógica borrosa).</td><td class="py-2 px-3">Macarena Salazar</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Sem. 1–2</td><td class="py-2 px-3">Representación vectorial: normalización, norma, producto punto y distancia euclidiana.</td><td class="py-2 px-3">Yerco Lopez</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 2</td><td class="py-2 px-3">Diseño de funciones de pertenencia con umbrales técnicos (Anexo A) y gráficos.</td><td class="py-2 px-3">Macarena Salazar</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 2</td><td class="py-2 px-3">Diseño de las 9 reglas SI–ENTONCES (Anexo B) y contraste con fuentes.</td><td class="py-2 px-3">Yerco Lopez</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 3</td><td class="py-2 px-3">Implementación en Python (<code class="font-mono">scikit-fuzzy</code>) y verificación del centroide discreto.</td><td class="py-2 px-3">Yerco Lopez</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 3</td><td class="py-2 px-3">Implementación en Excel (pertenencias, MIN/MAX, SUMAPRODUCTO) y revisión cruzada.</td><td class="py-2 px-3">Macarena Salazar y Yerco Lopez</td></tr>
+                <tr><td class="py-2 px-3 font-mono font-semibold">Semana 4</td><td class="py-2 px-3">Tabla comparativa umbrales rígidos vs. sistema borroso (Anexo D) y entrega Etapa 2.</td><td class="py-2 px-3">Macarena Salazar y Yerco Lopez</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de Página -->
+  <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="font-bold text-white">FuzzySignal</span> — Proyecto ABPro (Etapa 1 y Etapa 2): Vectores y Sistemas Borrosos en Telecomunicaciones.
+      </div>
+      <div>
+        Desarrollado por <span class="text-slate-200 font-semibold">Macarena Salazar</span> y <span class="text-slate-200 font-semibold">Yerco Lopez</span> • 2026
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast de notificación para copiado -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 text-xs font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Código copiado al portapapeles</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FUNCIONES MATEMÁTICAS DE PERTENENCIA (TRIMF & TRAPMF)
+    // =========================================================================
+    function trimf(x, [a, b, c]) {
+      if (x <= a || x >= c) return 0;
+      if (x === b) return 1;
+      if (x < b) return (x - a) / (b - a);
+      return (c - x) / (c - b);
+    }
+
+    function trapmf(x, [a, b, c, d]) {
+      if (x < a || x > d) return 0;
+      if (x >= b && x <= c) return 1;
+      if (x >= a && x < b) return (b === a) ? 1 : (x - a) / (b - a);
+      if (x > c && x <= d) return (d === c) ? 1 : (d - x) / (d - c);
+      return 0;
+    }
+
+    // =========================================================================
+    // 2. MOTOR DE INFERENCIA BORROSA MAMDANI Y CÁLCULO VECTORIAL
+    // =========================================================================
+    function evaluateFuzzySignal(rssi, snr, ocup) {
+      // --- A. Operaciones Vectoriales en R^3 ---
+      // Rangos: RSSI [-100, -30], SNR [0, 50], Ocupación [0, 100]
+      const x1_p = (rssi - (-100)) / (-30 - (-100));
+      const x2_p = (snr - 0) / (50 - 0);
+      const x3_p = (ocup - 0) / (100 - 0);
+
+      // Vector de adecuación x'' (invierte ocupación porque alta ocupación es negativa)
+      const x1_pp = x1_p;
+      const x2_pp = x2_p;
+      const x3_pp = 1 - x3_p;
+
+      // Norma euclidiana ||x''||
+      const norm = Math.sqrt(x1_pp ** 2 + x2_pp ** 2 + x3_pp ** 2);
+
+      // Producto punto ponderado con w = (0.40, 0.35, 0.25)
+      const dot = 0.40 * x1_pp + 0.35 * x2_pp + 0.25 * x3_pp;
+
+      // Distancia euclidiana al perfil ideal (1, 1, 1)
+      const dist = Math.sqrt((x1_pp - 1) ** 2 + (x2_pp - 1) ** 2 + (x3_pp - 1) ** 2);
+      const distRel = dist / Math.sqrt(3);
+
+      // --- B. Fuzzificación (Anexo A) ---
+      const R = {
+        mala: trapmf(rssi, [-100, -100, -85, -75]),
+        media: trimf(rssi, [-85, -75, -59]),
+        buena: trapmf(rssi, [-75, -59, -30, -30])
+      };
+
+      const S = {
+        baja: trapmf(snr, [0, 0, 10, 20]),
+        media: trimf(snr, [10, 20, 30]),
+        alta: trapmf(snr, [20, 30, 50, 50])
+      };
+
+      const O = {
+        baja: trapmf(ocup, [0, 0, 20, 40]),
+        media: trimf(ocup, [20, 40, 70]),
+        alta: trapmf(ocup, [40, 70, 100, 100])
+      };
+
+      // --- C. Evaluación de las 9 Reglas SI-ENTONCES (Anexo B, AND = min) ---
+      const rules = [
+        { id: 'R1', text: 'RSSI es mala', out: 'Mala', alpha: R.mala },
+        { id: 'R2', text: 'SNR es baja', out: 'Mala', alpha: S.baja },
+        { id: 'R3', text: 'RSSI es media Y SNR es media', out: 'Regular', alpha: Math.min(R.media, S.media) },
+        { id: 'R4', text: 'RSSI es media Y SNR es alta', out: 'Regular', alpha: Math.min(R.media, S.alta) },
+        { id: 'R5', text: 'RSSI es buena Y SNR es media', out: 'Regular', alpha: Math.min(R.buena, S.media) },
+        { id: 'R6', text: 'RSSI es buena Y SNR es alta Y Ocup. es baja', out: 'Buena', alpha: Math.min(R.buena, S.alta, O.baja) },
+        { id: 'R7', text: 'RSSI es buena Y SNR es alta Y Ocup. es media', out: 'Buena', alpha: Math.min(R.buena, S.alta, O.media) },
+        { id: 'R8', text: 'RSSI es buena Y SNR es alta Y Ocup. es alta', out: 'Regular', alpha: Math.min(R.buena, S.alta, O.alta) },
+        { id: 'R9', text: 'Ocupación es alta Y RSSI es media', out: 'Mala', alpha: Math.min(O.alta, R.media) }
+      ];
+
+      // Agregación (MAX por consecuente)
+      const aggStrength = {
+        mala: Math.max(rules[0].alpha, rules[1].alpha, rules[8].alpha),
+        regular: Math.max(rules[2].alpha, rules[3].alpha, rules[4].alpha, rules[7].alpha),
+        buena: Math.max(rules[5].alpha, rules[6].alpha)
+      };
+
+      // --- D. Defuzzificación por Centroide Discreto (z_i = 5i, i = 0..20) ---
+      const discretePoints = [];
+      let sumMu = 0;
+      let sumMuZ = 0;
+
+      for (let i = 0; i <= 20; i++) {
+        const z = i * 5;
+        const muMalaBase = trapmf(z, [0, 0, 25, 50]);
+        const muRegBase = trimf(z, [25, 50, 75]);
+        const muBuenaBase = trapmf(z, [50, 75, 100, 100]);
+
+        const muMalaClip = Math.min(aggStrength.mala, muMalaBase);
+        const muRegClip = Math.min(aggStrength.regular, muRegBase);
+        const muBuenaClip = Math.min(aggStrength.buena, muBuenaBase);
+
+        const muAgg = Math.max(muMalaClip, muRegClip, muBuenaClip);
+        const muZ = muAgg * z;
+
+        sumMu += muAgg;
+        sumMuZ += muZ;
+
+        discretePoints.push({
+          z,
+          muMalaBase,
+          muRegBase,
+          muBuenaBase,
+          muAgg,
+          muZ
+        });
+      }
+
+      const centroid = sumMu > 0 ? sumMuZ / sumMu : 0;
+
+      // Etiqueta Borrosa: < 40 Mala; 40 a < 70 Regular; >= 70 Buena
+      let fuzzyLabel = 'Regular';
+      if (centroid < 40) fuzzyLabel = 'Mala';
+      else if (centroid >= 70) fuzzyLabel = 'Buena';
+
+      // Etiqueta Umbral Rígido (solo RSSI): >= -67 Buena; -80 a -67 Regular; < -80 Mala
+      let rigidLabel = 'Regular';
+      let rigidRule = '(-80 ≤ RSSI < -67)';
+      if (rssi >= -67) {
+        rigidLabel = 'Buena';
+        rigidRule = '(RSSI ≥ -67 dBm)';
+      } else if (rssi < -80) {
+        rigidLabel = 'Mala';
+        rigidRule = '(RSSI < -80 dBm)';
+      }
+
+      return {
+        vector: { x1_p, x2_p, x3_p, x1_pp, x2_pp, x3_pp, norm, dot, dist, distRel },
+        R, S, O,
+        rules,
+        aggStrength,
+        discretePoints,
+        sumMu,
+        sumMuZ,
+        centroid,
+        fuzzyLabel,
+        rigidLabel,
+        rigidRule,
+        changed: fuzzyLabel !== rigidLabel
+      };
+    }
+
+    // =========================================================================
+    // 3. DATOS DEL ANEXO D Y ZONAS DE LA SEDE EDUCATIVA
+    // =========================================================================
+    const anexoDPoints = [
+      { id: 'P1', zone: 'Laboratorio TI (AP Cerca)', rssi: -52, snr: 38, ocup: 15 },
+      { id: 'P2', zone: 'Aula 101 (Caso Base)', rssi: -72, snr: 22, ocup: 35 },
+      { id: 'P3', zone: 'Biblioteca Central', rssi: -66, snr: 27, ocup: 55 },
+      { id: 'P4', zone: 'Sala de Docentes', rssi: -78, snr: 18, ocup: 45 },
+      { id: 'P5', zone: 'Auditorio (Evaluación)', rssi: -62, snr: 32, ocup: 85 },
+      { id: 'P6', zone: 'Patio Techado Extremo', rssi: -85, snr: 12, ocup: 30 }
+    ];
+
+    // =========================================================================
+    // 4. INICIALIZACIÓN DE GRÁFICOS CHART.JS
+    // =========================================================================
+    let chartRSSI, chartSNR, chartOcup, chartOutput, centroidChart;
+
+    function buildRange(min, max, step) {
+      const arr = [];
+      for (let v = min; v <= max + 1e-9; v += step) {
+        arr.push(Number(v.toFixed(2)));
+      }
+      return arr;
+    }
+
+    function initCharts() {
+      const commonOptions = (xMin, xMax, xLabel, thresholds, currentX) => ({
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 150 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } }
+          },
+          annotation: {
+            annotations: {
+              ...thresholds,
+              currentMarker: {
+                type: 'line',
+                xMin: currentX,
+                xMax: currentX,
+                borderColor: '#0284c7',
+                borderWidth: 2.5,
+                label: {
+                  display: true,
+                  content: `${currentX}`,
+                  position: 'start',
+                  backgroundColor: '#0284c7',
+                  font: { size: 10, family: 'JetBrains Mono', weight: 'bold' },
+                  padding: 3
+                }
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: 'linear',
+            min: xMin,
+            max: xMax,
+            title: { display: true, text: xLabel, font: { size: 11, weight: 'bold' } },
+            grid: { color: '#f1f5f9' }
+          },
+          y: {
+            min: 0,
+            max: 1.08,
+            title: { display: true, text: 'μ', font: { size: 11, weight: 'bold' } },
+            grid: { color: '#f1f5f9' }
+          }
+        }
+      });
+
+      // 1. Chart RSSI
+      const rssiX = buildRange(-100, -30, 1);
+      chartRSSI = new Chart(document.getElementById('chartRSSI'), {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: 'Mala', data: rssiX.map(x => ({ x, y: trapmf(x, [-100, -100, -85, -75]) })), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Media', data: rssiX.map(x => ({ x, y: trimf(x, [-85, -75, -59]) })), borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Buena', data: rssiX.map(x => ({ x, y: trapmf(x, [-75, -59, -30, -30]) })), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.1)', fill: true, borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: commonOptions(-100, -30, 'dBm', {
+          t1: { type: 'line', xMin: -80, xMax: -80, borderColor: '#64748b', borderDash: [5, 5], borderWidth: 1.5 },
+          t2: { type: 'line', xMin: -67, xMax: -67, borderColor: '#64748b', borderDash: [5, 5], borderWidth: 1.5 }
+        }, -72)
+      });
+
+      // 2. Chart SNR
+      const snrX = buildRange(0, 50, 1);
+      chartSNR = new Chart(document.getElementById('chartSNR'), {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: 'Baja', data: snrX.map(x => ({ x, y: trapmf(x, [0, 0, 10, 20]) })), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Media', data: snrX.map(x => ({ x, y: trimf(x, [10, 20, 30]) })), borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Alta', data: snrX.map(x => ({ x, y: trapmf(x, [20, 30, 50, 50]) })), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.1)', fill: true, borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: commonOptions(0, 50, 'dB', {
+          t1: { type: 'line', xMin: 25, xMax: 25, borderColor: '#64748b', borderDash: [5, 5], borderWidth: 1.5 }
+        }, 22)
+      });
+
+      // 3. Chart Ocupación
+      const ocupX = buildRange(0, 100, 1);
+      chartOcup = new Chart(document.getElementById('chartOcup'), {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: 'Baja', data: ocupX.map(x => ({ x, y: trapmf(x, [0, 0, 20, 40]) })), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Media', data: ocupX.map(x => ({ x, y: trimf(x, [20, 40, 70]) })), borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Alta', data: ocupX.map(x => ({ x, y: trapmf(x, [40, 70, 100, 100]) })), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.1)', fill: true, borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: commonOptions(0, 100, '%', {
+          t1: { type: 'line', xMin: 30, xMax: 30, borderColor: '#64748b', borderDash: [5, 5], borderWidth: 1.5 },
+          t2: { type: 'line', xMin: 70, xMax: 70, borderColor: '#64748b', borderDash: [5, 5], borderWidth: 1.5 }
+        }, 35)
+      });
+
+      // 4. Chart Salida Calidad
+      const outX = buildRange(0, 100, 1);
+      chartOutput = new Chart(document.getElementById('chartOutput'), {
+        type: 'line',
+        data: {
+          datasets: [
+            { label: 'Mala', data: outX.map(x => ({ x, y: trapmf(x, [0, 0, 25, 50]) })), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Regular', data: outX.map(x => ({ x, y: trimf(x, [25, 50, 75]) })), borderColor: '#d97706', backgroundColor: 'rgba(217,119,6,0.1)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: 'Buena', data: outX.map(x => ({ x, y: trapmf(x, [50, 75, 100, 100]) })), borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.1)', fill: true, borderWidth: 2, pointRadius: 0 }
+          ]
+        },
+        options: commonOptions(0, 100, 'Índice (0–100)', {
+          t1: { type: 'line', xMin: 40, xMax: 40, borderColor: '#64748b', borderDash: [4, 4], borderWidth: 1.2 },
+          t2: { type: 'line', xMin: 70, xMax: 70, borderColor: '#64748b', borderDash: [4, 4], borderWidth: 1.2 }
+        }, 57.1)
+      });
+
+      // 5. Chart Centroide Discreto (Paso 4)
+      const zLabels = Array.from({ length: 21 }, (_, i) => i * 5);
+      centroidChart = new Chart(document.getElementById('centroidChart'), {
+        type: 'line',
+        data: {
+          labels: zLabels,
+          datasets: [
+            {
+              label: 'μ Agregada (Área Recortada)',
+              data: [],
+              borderColor: '#0284c7',
+              backgroundColor: 'rgba(2, 132, 199, 0.28)',
+              fill: true,
+              borderWidth: 2.5,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#0284c7',
+              tension: 0
+            },
+            {
+              label: 'Mala (ref)',
+              data: zLabels.map(z => trapmf(z, [0, 0, 25, 50])),
+              borderColor: 'rgba(225, 29, 72, 0.35)',
+              borderDash: [4, 4],
+              borderWidth: 1.2,
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'Regular (ref)',
+              data: zLabels.map(z => trimf(z, [25, 50, 75])),
+              borderColor: 'rgba(217, 119, 6, 0.35)',
+              borderDash: [4, 4],
+              borderWidth: 1.2,
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'Buena (ref)',
+              data: zLabels.map(z => trapmf(z, [50, 75, 100, 100])),
+              borderColor: 'rgba(5, 150, 105, 0.35)',
+              borderDash: [4, 4],
+              borderWidth: 1.2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 150 },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+            annotation: {
+              annotations: {
+                centroidLine: {
+                  type: 'line',
+                  xMin: 57.1,
+                  xMax: 57.1,
+                  borderColor: '#e11d48',
+                  borderWidth: 2.5,
+                  label: {
+                    display: true,
+                    content: 'z* = 57.1',
+                    position: 'start',
+                    backgroundColor: '#e11d48',
+                    font: { size: 10, family: 'JetBrains Mono', weight: 'bold' },
+                    padding: 3
+                  }
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 10 },
+              title: { display: true, text: 'Universo de salida zᵢ (paso 5)', font: { size: 10 } }
+            },
+            y: { min: 0, max: 1.05 }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. ACTUALIZACIÓN DE LA INTERFAZ EN TIEMPO REAL
+    // =========================================================================
+    function updateUI(presetName = 'Personalizado') {
+      const rssi = Number(document.getElementById('slider-rssi').value);
+      const snr = Number(document.getElementById('slider-snr').value);
+      const ocup = Number(document.getElementById('slider-ocup').value);
+
+      // Actualizar etiquetas de sliders
+      document.getElementById('val-rssi').textContent = `${rssi} dBm`;
+      document.getElementById('val-snr').textContent = `${snr} dB`;
+      document.getElementById('val-ocup').textContent = `${ocup} %`;
+      document.getElementById('active-preset-badge').textContent = presetName;
+
+      const res = evaluateFuzzySignal(rssi, snr, ocup);
+      const scoreFormatted = res.centroid.toFixed(1);
+
+      // Resultado principal Borroso
+      document.getElementById('fuzzy-score').textContent = scoreFormatted;
+      const fuzzyBadge = document.getElementById('fuzzy-label-badge');
+      const fuzzyCard = document.getElementById('fuzzy-result-card');
+      fuzzyBadge.textContent = res.fuzzyLabel;
+
+      fuzzyCard.className = 'rounded-2xl p-5 border-2 transition-all ';
+      fuzzyBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide text-white shadow-sm ';
+
+      if (res.fuzzyLabel === 'Buena') {
+        fuzzyCard.classList.add('border-emerald-400', 'bg-emerald-50/70');
+        fuzzyBadge.classList.add('bg-emerald-600');
+      } else if (res.fuzzyLabel === 'Regular') {
+        fuzzyCard.classList.add('border-amber-300', 'bg-amber-50/70');
+        fuzzyBadge.classList.add('bg-amber-500');
+      } else {
+        fuzzyCard.classList.add('border-rose-400', 'bg-rose-50/70');
+        fuzzyBadge.classList.add('bg-rose-600');
+      }
+
+      // Resultado Umbral Rígido
+      const rigidBadge = document.getElementById('rigid-label-badge');
+      rigidBadge.textContent = res.rigidLabel;
+      document.getElementById('rigid-rule-desc').textContent = res.rigidRule;
+      rigidBadge.className = 'px-3.5 py-1.5 rounded-xl text-sm font-extrabold uppercase tracking-wide border ';
+      if (res.rigidLabel === 'Buena') rigidBadge.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+      else if (res.rigidLabel === 'Regular') rigidBadge.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-300');
+      else rigidBadge.classList.add('bg-rose-100', 'text-rose-800', 'border-rose-300');
+
+      // Insignia ¿Cambia de categoría?
+      const changeBadge = document.getElementById('category-change-badge');
+      if (res.changed) {
+        changeBadge.textContent = `¡SÍ! (${res.rigidLabel} → ${res.fuzzyLabel})`;
+        changeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm';
+      } else {
+        changeBadge.textContent = 'No (Coinciden)';
+        changeBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-700';
+      }
+
+      // Diagnóstico técnico dinámico
+      let diag = '';
+      if (res.changed) {
+        if (res.rigidLabel === 'Buena' && res.fuzzyLabel !== 'Buena') {
+          diag = `Diferencia crítica detectada: aunque el RSSI (${rssi} dBm) supera el umbral rígido de −67 dBm, la ocupación del canal (${ocup} %) o el SNR (${snr} dB) degradan la experiencia real a «${res.fuzzyLabel}» (${scoreFormatted}/100).`;
+        } else if (res.rigidLabel === 'Regular' && res.fuzzyLabel === 'Mala') {
+          diag = `Zona crítica oculta: el método rígido clasifica −${Math.abs(rssi)} dBm como «Regular», pero al combinarse con SNR de ${snr} dB y ocupación de ${ocup} %, el enlace cae a «Mala» (${scoreFormatted}/100) con alta probabilidad de cortes.`;
+        } else {
+          diag = `El sistema borroso ajusta la categoría de «${res.rigidLabel}» a «${res.fuzzyLabel}» (${scoreFormatted}/100) al ponderar simultáneamente RSSI, SNR y ocupación.`;
+        }
+      } else {
+        diag = `Ambos métodos coinciden en calidad «${res.fuzzyLabel}» (índice borroso ${scoreFormatted}/100). Las variables RSSI (${rssi} dBm), SNR (${snr} dB) y ocupación (${ocup} %) mantienen coherencia operativa en este punto.`;
+      }
+      document.getElementById('diagnostic-text').textContent = diag;
+
+      // Paso 1: Vectores
+      const v = res.vector;
+      document.getElementById('vec-x').textContent = `(${rssi}, ${snr}, ${ocup})`;
+      document.getElementById('vec-x-prime').textContent = `(${v.x1_p.toFixed(2)}, ${v.x2_p.toFixed(2)}, ${v.x3_p.toFixed(2)})`;
+      document.getElementById('vec-x-double').textContent = `(${v.x1_pp.toFixed(2)}, ${v.x2_pp.toFixed(2)}, ${v.x3_pp.toFixed(2)})`;
+      document.getElementById('vec-norm').textContent = v.norm.toFixed(2);
+      document.getElementById('vec-dot').textContent = (v.dot * 100).toFixed(1);
+      document.getElementById('vec-dist').textContent = v.dist.toFixed(2);
+      document.getElementById('vec-dist-rel').textContent = `${Math.round(v.distRel * 100)} % del máx.`;
+
+      // Paso 2: Fuzzificación
+      document.getElementById('fuzz-rssi-val').textContent = `${rssi} dBm`;
+      document.getElementById('mu-rssi-mala').textContent = res.R.mala.toFixed(2);
+      document.getElementById('mu-rssi-media').textContent = res.R.media.toFixed(2);
+      document.getElementById('mu-rssi-buena').textContent = res.R.buena.toFixed(2);
+
+      document.getElementById('fuzz-snr-val').textContent = `${snr} dB`;
+      document.getElementById('mu-snr-baja').textContent = res.S.baja.toFixed(2);
+      document.getElementById('mu-snr-media').textContent = res.S.media.toFixed(2);
+      document.getElementById('mu-snr-alta').textContent = res.S.alta.toFixed(2);
+
+      document.getElementById('fuzz-ocup-val').textContent = `${ocup} %`;
+      document.getElementById('mu-ocup-baja').textContent = res.O.baja.toFixed(2);
+      document.getElementById('mu-ocup-media').textContent = res.O.media.toFixed(2);
+      document.getElementById('mu-ocup-alta').textContent = res.O.alta.toFixed(2);
+
+      // Paso 3: Tabla de 9 Reglas
+      const rulesTbody = document.getElementById('rules-tbody');
+      rulesTbody.innerHTML = res.rules.map(r => {
+        const active = r.alpha > 0.0001;
+        const rowClass = active ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400';
+        const outColor = r.out === 'Buena' ? 'text-emerald-600' : (r.out === 'Regular' ? 'text-amber-600' : 'text-rose-600');
+        return `
+          <tr class="${rowClass}">
+            <td class="py-1.5 pr-2 font-mono font-bold">${r.id}</td>
+            <td class="py-1.5 px-2">${r.text}</td>
+            <td class="py-1.5 px-2 font-semibold ${active ? outColor : ''}">${r.out}</td>
+            <td class="py-1.5 pl-2 text-right font-mono font-bold ${active ? 'text-sky-700' : ''}">${r.alpha.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('agg-mala').textContent = res.aggStrength.mala.toFixed(2);
+      document.getElementById('agg-regular').textContent = res.aggStrength.regular.toFixed(2);
+      document.getElementById('agg-buena').textContent = res.aggStrength.buena.toFixed(2);
+
+      // Paso 4: Sumatorias y Tabla Discreta
+      document.getElementById('sum-mu').textContent = res.sumMu.toFixed(3);
+      document.getElementById('sum-muz').textContent = res.sumMuZ.toFixed(2);
+      document.getElementById('centroid-val-mini').textContent = scoreFormatted;
+
+      const discreteTbody = document.getElementById('discrete-tbody');
+      discreteTbody.innerHTML = res.discretePoints.map(pt => `
+        <tr class="${pt.muAgg > 0 ? 'bg-white text-slate-800' : 'text-slate-300'}">
+          <td class="py-1 px-2 text-center font-bold">${pt.z}</td>
+          <td class="py-1 px-2">${pt.muMalaBase.toFixed(2)}</td>
+          <td class="py-1 px-2">${pt.muRegBase.toFixed(2)}</td>
+          <td class="py-1 px-2">${pt.muBuenaBase.toFixed(2)}</td>
+          <td class="py-1 px-2 font-bold text-sky-700">${pt.muAgg.toFixed(3)}</td>
+          <td class="py-1 px-2">${pt.muZ.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      // Actualizar gráficos
+      if (centroidChart) {
+        centroidChart.data.datasets[0].data = res.discretePoints.map(pt => ({ x: pt.z, y: pt.muAgg }));
+        centroidChart.options.plugins.annotation.annotations.centroidLine.xMin = res.centroid;
+        centroidChart.options.plugins.annotation.annotations.centroidLine.xMax = res.centroid;
+        centroidChart.options.plugins.annotation.annotations.centroidLine.label.content = `z* = ${scoreFormatted}`;
+        centroidChart.update();
+      }
+
+      if (chartRSSI) {
+        chartRSSI.options.plugins.annotation.annotations.currentMarker.xMin = rssi;
+        chartRSSI.options.plugins.annotation.annotations.currentMarker.xMax = rssi;
+        chartRSSI.options.plugins.annotation.annotations.currentMarker.label.content = `${rssi} dBm`;
+        chartRSSI.update();
+        document.getElementById('badge-chart-rssi').textContent = `${rssi} dBm`;
+      }
+
+      if (chartSNR) {
+        chartSNR.options.plugins.annotation.annotations.currentMarker.xMin = snr;
+        chartSNR.options.plugins.annotation.annotations.currentMarker.xMax = snr;
+        chartSNR.options.plugins.annotation.annotations.currentMarker.label.content = `${snr} dB`;
+        chartSNR.update();
+        document.getElementById('badge-chart-snr').textContent = `${snr} dB`;
+      }
+
+      if (chartOcup) {
+        chartOcup.options.plugins.annotation.annotations.currentMarker.xMin = ocup;
+        chartOcup.options.plugins.annotation.annotations.currentMarker.xMax = ocup;
+        chartOcup.options.plugins.annotation.annotations.currentMarker.label.content = `${ocup} %`;
+        chartOcup.update();
+        document.getElementById('badge-chart-ocup').textContent = `${ocup} %`;
+      }
+
+      if (chartOutput) {
+        chartOutput.options.plugins.annotation.annotations.currentMarker.xMin = res.centroid;
+        chartOutput.options.plugins.annotation.annotations.currentMarker.xMax = res.centroid;
+        chartOutput.options.plugins.annotation.annotations.currentMarker.label.content = `z*=${scoreFormatted}`;
+        chartOutput.update();
+        document.getElementById('badge-chart-out').textContent = `z* = ${scoreFormatted}`;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERIZADO DE TABLA ANEXO D Y MAPA DE CALOR DE LA SEDE
+    // =========================================================================
+    function renderAnexoDAndHeatmap() {
+      const tbody = document.getElementById('anexo-d-tbody');
+      const heatmapGrid = document.getElementById('heatmap-grid');
+
+      tbody.innerHTML = '';
+      heatmapGrid.innerHTML = '';
+
+      anexoDPoints.forEach(pt => {
+        const res = evaluateFuzzySignal(pt.rssi, pt.snr, pt.ocup);
+        const score = res.centroid.toFixed(1);
+
+        // Fila Tabla Anexo D
+        const badgeFuzzyClass = res.fuzzyLabel === 'Buena'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (res.fuzzyLabel === 'Regular' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+
+        const badgeRigidClass = res.rigidLabel === 'Buena'
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : (res.rigidLabel === 'Regular' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer hover:bg-sky-50/80 transition ${res.changed ? 'bg-amber-50/30' : ''}`;
+        tr.onclick = () => {
+          loadPreset(pt.rssi, pt.snr, pt.ocup, pt.id);
+          document.getElementById('simulador').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold text-slate-900">${pt.id}</td>
+          <td class="py-3 px-3 text-right font-mono">${pt.rssi}</td>
+          <td class="py-3 px-3 text-right font-mono">${pt.snr}</td>
+          <td class="py-3 px-3 text-right font-mono">${pt.ocup}%</td>
+          <td class="py-3 px-3 text-right font-mono font-extrabold text-slate-900">${score}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-bold ${badgeFuzzyClass}">${res.fuzzyLabel}</span></td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-medium ${badgeRigidClass}">${res.rigidLabel}</span></td>
+          <td class="py-3 px-4 text-center">
+            ${res.changed
+              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-600 text-white">Sí</span>'
+              : '<span class="text-slate-400 font-medium text-xs">No</span>'}
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        // Celda Mapa de Calor de la Sede
+        let cardGradient = 'from-amber-500/20 to-amber-600/10 border-amber-500/50';
+        let pillBg = 'bg-amber-400 text-slate-950';
+        let apAdvice = 'Monitorear carga';
+
+        if (res.fuzzyLabel === 'Buena') {
+          cardGradient = 'from-emerald-500/25 to-emerald-600/10 border-emerald-500/50';
+          pillBg = 'bg-emerald-400 text-slate-950';
+          apAdvice = 'Cobertura óptima';
+        } else if (res.fuzzyLabel === 'Mala') {
+          cardGradient = 'from-rose-500/30 to-rose-600/15 border-rose-500/60';
+          pillBg = 'bg-rose-500 text-white';
+          apAdvice = 'Reubicar / Añadir AP';
+        } else if (pt.ocup >= 70) {
+          apAdvice = 'Balancear carga AP';
+        }
+
+        const heatCard = document.createElement('button');
+        heatCard.type = 'button';
+        heatCard.className = `text-left p-3.5 rounded-xl border bg-gradient-to-br ${cardGradient} hover:scale-[1.02] transition-all flex flex-col justify-between gap-2`;
+        heatCard.onclick = () => {
+          loadPreset(pt.rssi, pt.snr, pt.ocup, pt.id);
+          document.getElementById('simulador').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        heatCard.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="font-mono font-extrabold text-xs text-white bg-slate-800/90 px-2 py-0.5 rounded">${pt.id}</span>
+            <span class="font-mono font-black text-sm px-2 py-0.5 rounded-md ${pillBg}">${score}</span>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-white leading-snug">${pt.zone}</div>
+            <div class="font-mono text-[10px] text-slate-300 mt-0.5">${pt.rssi} dBm • ${pt.snr} dB • ${pt.ocup}%</div>
+          </div>
+          <div class="text-[10px] font-semibold text-slate-200 pt-1 border-t border-white/10 flex items-center justify-between">
+            <span>${apAdvice}</span>
+            <span>→</span>
+          </div>
+        `;
+        heatmapGrid.appendChild(heatCard);
+      });
+    }
+
+    // =========================================================================
+    // 7. UTILIDADES DE INTERACCIÓN (PRESETS, PESTAÑAS, COPIAR)
+    // =========================================================================
+    function loadPreset(rssi, snr, ocup, label) {
+      document.getElementById('slider-rssi').value = rssi;
+      document.getElementById('slider-snr').value = snr;
+      document.getElementById('slider-ocup').value = ocup;
+
+      // Resaltar botón activo
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (btn.dataset.preset === label) {
+          btn.classList.add('ring-2', 'ring-sky-500');
+        } else {
+          btn.classList.remove('ring-2', 'ring-sky-500');
+        }
+      });
+
+      updateUI(`Punto ${label}`);
+    }
+
+    function switchTab(tabId) {
+      ['python', 'excel', 'fuentes', 'bitacora'].forEach(id => {
+        const content = document.getElementById(`tab-content-${id}`);
+        const btn = document.getElementById(`tab-btn-${id}`);
+        if (id === tabId) {
+          content.classList.remove('hidden');
+          btn.className = 'tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-sky-700 border-t border-x border-slate-200 -mb-px transition';
+        } else {
+          content.classList.add('hidden');
+          btn.className = 'tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+    }
+
+    function copyCode(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Script Python copiado al portapapeles');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 8. ARRANQUE AL CARGAR LA VENTANA
+    // =========================================================================
+    window.onload = function () {
+      initCharts();
+      renderAnexoDAndHeatmap();
+      updateUI('Punto P2 (Ejemplo)');
+
+      ['slider-rssi', 'slider-snr', 'slider-ocup'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('ring-2', 'ring-sky-500'));
+          updateUI('Ajuste Manual');
+        });
+      });
+    };
+  </script>
+</body>
+</html>

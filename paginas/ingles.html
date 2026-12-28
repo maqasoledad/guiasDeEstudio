@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practica inglés</title>
+<meta name="claude:search" content="Página de práctica de inglés para hispanohablantes. Tiene tarjetas de vocabulario, un quiz de gramática y un ejercicio para escribir palabras en inglés, con puntaje. Se parece a una app de flashcards o a Duolingo en versión simple.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14213d;--mute:#5b6784;--line:#d5dcec;--pri:#2b4acb;--onpri:#fff;--sun:#ffc83d;--ok:#1c8a5a;--bad:#c23a3a;--okbg:#dff3e9;--badbg:#f9e0e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1526;--card:#19213a;--ink:#eef1fb;--mute:#a1abc9;--line:#2c3657;--pri:#7d95ff;--onpri:#0f1526;--sun:#ffc83d;--ok:#5fd29b;--bad:#ff8b8b;--okbg:#17372b;--badbg:#412124}}
+:root[data-theme="dark"]{--bg:#0f1526;--card:#19213a;--ink:#eef1fb;--mute:#a1abc9;--line:#2c3657;--pri:#7d95ff;--onpri:#0f1526;--sun:#ffc83d;--ok:#5fd29b;--bad:#ff8b8b;--okbg:#17372b;--badbg:#412124}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:620px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:2.4rem;font-weight:800;margin:8px 0 4px;letter-spacing:-.03em;line-height:1.05}
+h1 span{background:var(--sun);color:#14213d;padding:0 .18em;border-radius:.2em}
+.sub{color:var(--mute);margin:0 0 20px}
+nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:14px;margin-bottom:18px}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:10px 6px;border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--pri);color:var(--onpri)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:.92rem;margin-bottom:14px}
+.flash{width:100%;min-height:210px;border:2px dashed var(--line);background:var(--bg);color:var(--ink);border-radius:16px;font:inherit;cursor:pointer;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.flash .big{font-size:2.2rem;font-weight:800;letter-spacing:-.02em}
+.flash .ex{color:var(--mute);font-style:italic}
+.flash .hint{color:var(--mute);font-size:.88rem}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--pri);color:var(--onpri)}
+.btn.alt{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.q{font-size:1.35rem;font-weight:600;margin:0 0 14px;line-height:1.3}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:13px 14px;border-radius:12px;cursor:pointer}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{margin-top:10px;padding:12px 14px;border-radius:12px;font-size:.96rem}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+input[type=text]{width:100%;font:inherit;font-size:1.2rem;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.end{text-align:center;padding:14px 0}
+.end .score{font-size:3.4rem;font-weight:800;letter-spacing:-.03em}
+.bar{height:6px;background:var(--line);border-radius:6px;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);transition:width .25s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Practica <span>inglés</span></h1>
+<p class="sub">Elige un modo y practica unos minutos al día.</p>
+<nav role="tablist" id="tabs">
+<button role="tab" data-m="cards" aria-selected="true">Tarjetas</button>
+<button role="tab" data-m="quiz" aria-selected="false">Quiz</button>
+<button role="tab" data-m="write" aria-selected="false">Escribir</button>
+</nav>
+<div class="panel" id="view"></div>
+</main>
+<script>
+var V=[["borrow","pedir prestado","Can I borrow your pen?"],["lend","prestar","Please lend me some money."],["deadline","fecha límite","The deadline is on Friday."],["reliable","confiable","She is a reliable friend."],["improve","mejorar","I want to improve my English."],["enough","suficiente","I don’t have enough time."],["weather","clima","The weather is nice today."],["neighbor","vecino","My neighbor is very kind."],["fridge","refrigerador","The milk is in the fridge."],["tired","cansado","I’m tired after work."],["wake up","despertarse","I wake up at seven."],["although","aunque","Although it rained, we went out."],["achieve","lograr","She worked hard to achieve her goal."],["lonely","solitario","He felt lonely in the city."],["ticket","boleto","I bought two tickets for the show."],["shy","tímido","My brother is shy."]];
+var Q=[["She ___ to school every day.",["go","goes","going"],1,"Con he/she/it en presente simple se agrega -s: goes."],["I ___ a movie last night.",["watch","watched","watching"],1,"Pasado simple de un verbo regular: watched."],["They are ___ than us.",["more fast","faster","fastest"],1,"Comparativo corto: fast → faster."],["I have lived here ___ 2020.",["for","since","during"],1,"since + punto en el tiempo; for + duración."],["There isn’t ___ milk left.",["some","any","many"],1,"En negativas con incontables se usa any."],["If it rains, we ___ at home.",["stay","will stay","stayed"],1,"Primer condicional: If + presente, will + verbo."],["He is good ___ math.",["in","at","on"],1,"Se dice good at."],["How ___ people are in the room?",["much","many","few"],1,"Many con cosas que se cuentan."],["She asked me where ___.",["do I live","I lived","did I live"],1,"En preguntas indirectas el orden es de oración normal."],["I’m looking forward ___ you.",["to see","to seeing","seeing"],1,"Look forward to + verbo con -ing."]];
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var view=document.getElementById("view");
+var tabs=document.querySelectorAll("#tabs button");
+function go(m){tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.m===m)});({cards:cards,quiz:quiz,write:write})[m]()}
+tabs.forEach(function(b){b.onclick=function(){go(b.dataset.m)}});
+
+function cards(){var d=sh(V),i=0,flip=false,known=0;
+function draw(){if(i>=d.length){view.innerHTML='<div class="end"><div class="score">'+known+'/'+d.length+'</div><p>palabras que ya sabes.</p><div class="row"><button class="btn" id="again">Repasar de nuevo</button></div></div>';document.getElementById("again").onclick=cards;return}
+var c=d[i];view.innerHTML='<div class="bar"><i style="width:'+(i/d.length*100)+'%"></i></div><div class="meta"><span>Tarjeta '+(i+1)+' de '+d.length+'</span><span>Sabidas: '+known+'</span></div><button class="flash" id="f">'+(flip?'<span class="big">'+c[1]+'</span><span class="hint">Significado en español</span>':'<span class="big">'+c[0]+'</span><span class="ex">'+c[2]+'</span><span class="hint">Toca para ver la traducción</span>')+'</button><div class="row"><button class="btn alt" id="no">Repasar luego</button><button class="btn" id="yes">Ya la sé</button></div>';
+document.getElementById("f").onclick=function(){flip=!flip;draw()};
+document.getElementById("yes").onclick=function(){known++;i++;flip=false;draw()};
+document.getElementById("no").onclick=function(){d.push(d[i]);i++;flip=false;draw()}}
+draw()}
+
+function quiz(){var d=sh(Q),i=0,s=0;
+function draw(){if(i>=d.length){view.innerHTML='<div class="end"><div class="score">'+s+'/'+d.length+'</div><p>'+(s>=8?"Excelente trabajo.":s>=5?"Vas bien, sigue practicando.":"Repasa las explicaciones y prueba de nuevo.")+'</p><div class="row"><button class="btn" id="again">Intentar de nuevo</button></div></div>';document.getElementById("again").onclick=quiz;return}
+var q=d[i],h='<div class="bar"><i style="width:'+(i/d.length*100)+'%"></i></div><div class="meta"><span>Pregunta '+(i+1)+' de '+d.length+'</span><span>Puntos: '+s+'</span></div><p class="q">'+q[0]+'</p>';
+q[1].forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+o+'</button>'});
+view.innerHTML=h+'<div id="fb"></div>';
+view.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){var k=+b.dataset.k,ok=k===q[2];if(ok)s++;
+view.querySelectorAll(".opt").forEach(function(x,n){x.disabled=true;if(n===q[2])x.classList.add("ok");else if(n===k)x.classList.add("bad")});
+document.getElementById("fb").innerHTML='<div class="fb '+(ok?"ok":"bad")+'">'+(ok?"Correcto. ":"Casi. ")+q[3]+'</div><div class="row"><button class="btn" id="nx">Siguiente</button></div>';
+document.getElementById("nx").onclick=function(){i++;draw()};document.getElementById("nx").focus()}})}
+draw()}
+
+function write(){var d=sh(V).slice(0,10),i=0,s=0;
+function norm(t){return t.toLowerCase().replace(/[’‘]/g,"'").trim()}
+function draw(){if(i>=d.length){view.innerHTML='<div class="end"><div class="score">'+s+'/'+d.length+'</div><p>palabras escritas correctamente.</p><div class="row"><button class="btn" id="again">Otra ronda</button></div></div>';document.getElementById("again").onclick=write;return}
+var c=d[i];view.innerHTML='<div class="bar"><i style="width:'+(i/d.length*100)+'%"></i></div><div class="meta"><span>Palabra '+(i+1)+' de '+d.length+'</span><span>Puntos: '+s+'</span></div><p class="q">¿Cómo se dice “'+c[1]+'” en inglés?</p><input type="text" id="a" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta en inglés"><div class="row"><button class="btn" id="ck">Comprobar</button></div><div id="fb"></div>';
+var inp=document.getElementById("a");inp.focus();
+function check(){var ok=norm(inp.value)===norm(c[0]);if(ok)s++;inp.disabled=true;
+document.getElementById("fb").innerHTML='<div class="fb '+(ok?"ok":"bad")+'">'+(ok?"Correcto: ":"La respuesta es: ")+'<b>'+c[0]+'</b>. '+c[2]+'</div>';
+var b=document.getElementById("ck");b.textContent="Siguiente";b.onclick=function(){i++;draw()};b.focus()}
+document.getElementById("ck").onclick=check;
+inp.onkeydown=function(e){if(e.key==="Enter"&&inp.value.trim())check()}}
+draw()}
+cards();
+</script>
+</body>
+</html>

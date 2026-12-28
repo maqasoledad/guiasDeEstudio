@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de comandos de routers</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--card:#fff;--ink:#132433;--line:#c5d0da;--acc:#0a6c74;--on:#fff;--term:#10222f;--tt:#b9f0d0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b25;--card:#172733;--ink:#e3edf4;--line:#334b5d;--acc:#5fd0c5;--on:#08201e;--term:#07121a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main,header{max-width:760px;margin:auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,select{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+pre,textarea{background:var(--term);color:var(--tt);font:14px/1.7 ui-monospace,monospace;padding:12px;border-radius:6px;overflow-x:auto;white-space:pre-wrap}
+textarea{width:100%;box-sizing:border-box;min-height:120px;border:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Laboratorio de comandos de routers</h1>
+  <button id="login">Iniciar sesión con Google</button> <span id="user"></span>
+  <nav id="modos"></nav>
+  <select id="marca" aria-label="Marca"></select>
+  <nav id="niveles"></nav>
+</header>
+<main><section id="vista"></section></main>
+
+<script type="module">
+// 1) Pega aquí la configuración de tu proyecto Firebase
+const firebaseConfig = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+
+const NIVELES = [
+ ["1. Nombre","Entrar al modo de configuración y poner al equipo el nombre R1.","El nombre identifica al router en la consola y en la red."],
+ ["2. Interfaz","Asignar 192.168.1.1/24 a la primera interfaz y dejarla activa.","La IP de la interfaz LAN es el gateway de los equipos de esa red."],
+ ["3. Ruta estática","Llegar a 192.168.2.0/24 a través de 10.0.0.2.","Una ruta estática indica a mano por qué siguiente salto se alcanza una red."],
+ ["4. OSPF","Anunciar 192.168.1.0/24 en el área 0.","OSPF intercambia rutas automáticamente entre routers vecinos."]
+];
+// Cada marca: un bloque de comandos por nivel. En niveles 2 a 4 se asume que ya estás en modo configuración.
+const MARCAS = {
+"Cisco IOS":[
+ "enable\nconfigure terminal\nhostname R1",
+ "interface GigabitEthernet0/0\nip address 192.168.1.1 255.255.255.0\nno shutdown",
+ "ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+ "router ospf 1\nnetwork 192.168.1.0 0.0.0.255 area 0"],
+"MikroTik RouterOS 7":[
+ "/system identity set name=R1",
+ "/ip address add address=192.168.1.1/24 interface=ether1",
+ "/ip route add dst-address=192.168.2.0/24 gateway=10.0.0.2",
+ "/routing ospf instance add name=ospf1\n/routing ospf area add name=backbone area-id=0.0.0.0 instance=ospf1\n/routing ospf interface-template add networks=192.168.1.0/24 area=backbone"],
+"Huawei VRP":[
+ "system-view\nsysname R1",
+ "interface GigabitEthernet0/0/0\nip address 192.168.1.1 24\nundo shutdown",
+ "ip route-static 192.168.2.0 24 10.0.0.2",
+ "ospf 1\narea 0\nnetwork 192.168.1.0 0.0.0.255"],
+"Juniper Junos":[
+ "configure\nset system host-name R1\ncommit",
+ "set interfaces ge-0/0/0 unit 0 family inet address 192.168.1.1/24\ncommit",
+ "set routing-options static route 192.168.2.0/24 next-hop 10.0.0.2\ncommit",
+ "set protocols ospf area 0.0.0.0 interface ge-0/0/0.0\ncommit"],
+"HPE / H3C Comware":[
+ "system-view\nsysname R1",
+ "interface GigabitEthernet0/0\nip address 192.168.1.1 24\nundo shutdown",
+ "ip route-static 192.168.2.0 24 10.0.0.2",
+ "ospf 1\narea 0\nnetwork 192.168.1.0 0.0.0.255"]
+};
+
+const $ = id => document.getElementById(id);
+let modo = "Estudio", nivel = 0, usuario = null, db = null, fs = null;
+for (const m in MARCAS) $("marca").add(new Option(m));
+
+function botones(caja, lista, activo, alElegir){
+  caja.replaceChildren(...lista.map((t,i)=>{
+    const b = document.createElement("button");
+    b.textContent = t; b.setAttribute("aria-pressed", i===activo);
+    b.onclick = ()=>alElegir(i); return b;
+  }));
+}
+function pintar(){
+  const modos = ["Estudio","Evaluación"];
+  botones($("modos"), modos, modos.indexOf(modo), i=>{modo=modos[i];pintar()});
+  botones($("niveles"), NIVELES.map(n=>n[0]), nivel, i=>{nivel=i;pintar()});
+  const [titulo, tarea, teoria] = NIVELES[nivel], cmd = MARCAS[$("marca").value][nivel];
+  const v = $("vista"), examen = modo==="Evaluación";
+  if (examen && db && !usuario){ v.textContent = "Inicia sesión con Google para rendir la evaluación."; return; }
+  v.innerHTML = `<h2>${titulo}</h2>${examen?"":`<p>${teoria}</p>`}<p><b>Tarea:</b> ${tarea}</p>
+   ${examen?"":`<pre>${cmd}</pre><p>Ahora escríbelos tú:</p>`}
+   <textarea id="resp" spellcheck="false" autocapitalize="off" aria-label="Tus comandos" placeholder="Un comando por línea, sin abreviar"></textarea>
+   <button class="main" id="revisar">${examen?"Entregar respuesta":"Comprobar"}</button><p id="res" role="status"></p>`;
+  $("revisar").onclick = async ()=>{
+    const limpiar = t => t.trim().split("\n").map(l=>l.trim().replace(/\s+/g," ").toLowerCase()).filter(Boolean);
+    const bien = limpiar(cmd), dado = limpiar($("resp").value);
+    const aciertos = bien.filter((l,i)=>dado[i]===l).length;
+    const nota = Math.round(100*aciertos/Math.max(bien.length,dado.length));
+    $("res").textContent = `${nota}% correcto (${aciertos} de ${bien.length} líneas).`;
+    if (!examen) return;
+    $("revisar").disabled = true;
+    if (!db){ $("res").textContent += " Modo demostración: no se guardó."; return; }
+    try{
+      await fs.addDoc(fs.collection(db,"resultados"), {uid:usuario.uid, correo:usuario.email,
+        marca:$("marca").value, nivel:nivel+1, nota, respuesta:$("resp").value.slice(0,1000), fecha:fs.serverTimestamp()});
+      $("res").textContent += " Resultado guardado.";
+    }catch(e){ $("res").textContent += " No se pudo guardar: "+e.code; $("revisar").disabled = false; }
+  };
+}
+$("marca").onchange = pintar;
+$("login").onclick = ()=>alert("Falta pegar la configuración de Firebase en index.html.");
+pintar();
+
+if (firebaseConfig.apiKey){
+  const base = "https://www.gstatic.com/firebasejs/10.12.0/";
+  const [app, au, store] = await Promise.all(["app","auth","firestore"].map(n=>import(`${base}firebase-${n}.js`)));
+  const fb = app.initializeApp(firebaseConfig), auth = au.getAuth(fb);
+  fs = store; db = fs.getFirestore(fb);
+  $("login").onclick = ()=> usuario ? au.signOut(auth)
+    : au.signInWithPopup(auth, new au.GoogleAuthProvider()).catch(e=>alert("No se pudo iniciar sesión: "+e.code));
+  au.onAuthStateChanged(auth, u=>{
+    usuario = u;
+    $("login").textContent = u ? "Cerrar sesión" : "Iniciar sesión con Google";
+    $("user").textContent = u ? u.email : "";
+    pintar();
+  });
+}
+</script>
+</body>
+</html>
