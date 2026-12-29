@@ -46,6 +46,11 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left
 </style>
 </head>
 <body>
+
+ <a href="../index.html" class="btn-volver">
+    🏠 Volver a página principal
+</a>
+ 
 <main>
 <h1>Preparación del examen MTFM01</h1>
 <p class="lead">Funciones, trigonometría, vectores y matrices. 60 puntos en 70 minutos; el 4,0 se logra con 36 puntos. Cada tema trae fórmulas, el examen resuelto paso a paso, errores comunes y ejercicios parecidos para practicar.</p>
@@ -168,28 +173,6 @@ function nota(){var p=parseFloat(document.getElementById("pj").value);if(isNaN(p
  var n=p>=36?4+3*(p-36)/24:1+3*p/36;document.getElementById("nota").textContent=n.toFixed(1).replace(".",",")}
 document.getElementById("pj").addEventListener("input",nota);nota();upd();
 </script>
-
- /* 🌸 Botón para volver al inicio */
-
-.btn-volver {
-    display: inline-block;
-    padding: 12px 24px;
-    background: linear-gradient(135deg, #9b59b6, #c39bd3);
-    color: white;
-    text-decoration: none;
-    border-radius: 25px;
-    font-size: 16px;
-    font-weight: bold;
-    margin: 20px;
-    box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3);
-    transition: all 0.3s ease;
-}
-
-.btn-volver:hover {
-    background: linear-gradient(135deg, #7d3c98, #a569bd);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 15px rgba(155, 89, 182, 0.4);
-}
  
 </body>
 </html>
