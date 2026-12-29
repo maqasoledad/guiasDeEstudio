@@ -17,4 +17,26 @@ const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e)
 for(const[g,l]of Object.entries(T)){el("h2",g,m);for(const[n,d,a,b]of l){
 const s=el("details","",m);el("summary",n,s);el("p",d,s);const f=el("div","",s);f.className="dos";
 const srv=g.startsWith("Serv");for(const[h,c]of[[srv?"Ubuntu":"Cisco",a],[srv?"Packet Tracer":"Huawei",b]]){const k=el("div","",f);el("h3",h,k);el("pre",c,k)}}}
-</script></body></html>
+</script>
+/* 🌸 Botón para volver al inicio */
+
+.btn-volver {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #9b59b6, #c39bd3);
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 20px;
+    box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-volver:hover {
+    background: linear-gradient(135deg, #7d3c98, #a569bd);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(155, 89, 182, 0.4);
+}
+</body></html>
