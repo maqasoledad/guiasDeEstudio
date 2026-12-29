@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repaso CCNA, Huawei y servidores</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--card:#fff;--ink:#132433;--line:#c5d0da;--term:#10222f;--tt:#b9f0d0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b25;--card:#172733;--ink:#e3edf4;--line:#334b5d;--term:#07121a}}
+body{max-width:900px;margin:auto;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+a{color:inherit}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dos>div{min-width:0}pre{background:var(--term);color:var(--tt);padding:12px;border-radius:6px;overflow-x:auto;font:13px/1.6 ui-monospace,monospace}
+</style></head><body>
+<a href="index.html">Volver al laboratorio</a><h1>Repaso para Redes Avanzadas</h1><main id="m"></main>
+<script src="datos.js"></script>
+<script>
+const T=window.T;
+const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+for(const[g,l]of Object.entries(T)){el("h2",g,m);for(const[n,d,a,b]of l){
+const s=el("details","",m);el("summary",n,s);el("p",d,s);const f=el("div","",s);f.className="dos";
+const srv=g.startsWith("Serv");for(const[h,c]of[[srv?"Ubuntu":"Cisco",a],[srv?"Packet Tracer":"Huawei",b]]){const k=el("div","",f);el("h3",h,k);el("p",guia(n,h),k);el("strong","Ejemplo",k);el("pre",c,k)}}}
+</script></body></html>
