@@ -1,9 +1,291 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Funciones & Matrices</title><body style="font-family:Arial;text-align:center;padding:4rem;background:#f4e4ff;color:#663080"><h1>Funciones & Matrices</h1>
-  
-  
-  
-  <p>Aquí puedes reemplazar este archivo por tu página de estudio.</p>
-  <a href="https://maqasoledad.github.io/funciones-matrices/">irAPagina... 
-  
-  <a href="../index.html">← Volver al inicio</a></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Matrices: entender y practicar</title>
+<meta name="claude:search" content="Página interactiva en español para aprender álgebra lineal básica. Permite editar matrices y ver cómo se multiplican, dibujar el paralelogramo del determinante y practicar con ejercicios aleatorios con corrección. Parecida a una hoja de estudio o calculadora de matrices.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5d667a;--bd:rgba(29,36,51,.14);--a1:#0F6E56;--a2:#534AB7;--co:#B4431F;--hl:#d9f2e8;--ok:#0F6E56;--er:#A32D2D;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181f;--card:#1e222c;--tx:#eceef4;--mu:#a3abbd;--bd:rgba(255,255,255,.16);--a1:#5DCAA5;--a2:#AFA9EC;--co:#F0997B;--hl:#0b3a2f;--ok:#5DCAA5;--er:#F09595}}
+:root[data-theme="dark"]{--bg:#15181f;--card:#1e222c;--tx:#eceef4;--mu:#a3abbd;--bd:rgba(255,255,255,.16);--a1:#5DCAA5;--a2:#AFA9EC;--co:#F0997B;--hl:#0b3a2f;--ok:#5DCAA5;--er:#F09595}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 4px}
+p{margin:6px 0}
+.mu{color:var(--mu);font-size:15px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin-top:20px}
+.row{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center;margin:14px 0}
+.mx{display:inline-grid;gap:6px;padding:6px 12px;border-left:2px solid var(--tx);border-right:2px solid var(--tx);border-radius:6px;vertical-align:middle}
+.mx input,.mx span,.mx button{width:54px;height:40px;text-align:center;font:inherit;font-size:16px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);padding:0;display:flex;align-items:center;justify-content:center}
+.mx input{display:block}
+.mx span{border-color:transparent;background:none}
+.mx input.hl{background:var(--hl);border-color:var(--a1)}
+.mx span.hl{background:var(--hl);border-color:var(--a1)}
+.mx input.good{border:2px solid var(--ok)}
+.mx input.bad{border:2px solid var(--er);background:color-mix(in srgb,var(--er) 15%,var(--bg))}
+.mx button{cursor:pointer}
+.mx button.sel{background:var(--a1);color:var(--bg);border-color:var(--a1);font-weight:600}
+.lbl{font-weight:600;font-size:18px}
+.op{font-size:22px;color:var(--mu)}
+button.b{font:inherit;font-size:15px;padding:8px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);cursor:pointer}
+button.b:hover{border-color:var(--tx)}
+button.b[aria-pressed="true"]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+.note{background:var(--bg);border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.k1{color:var(--a1);font-weight:600}.k2{color:var(--a2);font-weight:600}.kc{color:var(--co);font-weight:600}
+.sl{display:grid;grid-template-columns:28px 1fr 28px;gap:8px;align-items:center;margin:4px 0;max-width:300px}
+.sl input{width:100%}
+svg{width:100%;max-width:360px;height:auto;display:block}
+.fb{min-height:26px;margin-top:10px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.er{color:var(--er)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.stat{margin-left:auto;font-size:15px;color:var(--mu)}
+select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);max-width:100%}
+#gf input{width:76px}
+#gf select{width:100%;height:40px;padding:0 6px}
+#gq .mx{margin:4px 6px}
+.mx select.good{border:2px solid var(--ok)}
+.mx select.bad{border:2px solid var(--er)}
+</style>
+</head>
+<body>
+<main>
+<h1>Matrices: entender y practicar</h1>
+<p class="mu">Tres pasos: mira cómo se multiplican, mira qué mide el determinante y luego practica con ejercicios que se generan solos.</p>
 
+<section>
+<h2>1. Multiplicar matrices</h2>
+<p class="mu">Cambia cualquier número. Toca una casilla del resultado para ver de dónde sale.</p>
+<div class="row">
+ <span class="lbl">A <small class="mu">(2×3)</small></span><div class="mx" id="gA"></div>
+ <span class="op">·</span>
+ <span class="lbl">B <small class="mu">(3×2)</small></span><div class="mx" id="gB"></div>
+ <span class="op">=</span>
+ <span class="lbl">AB <small class="mu">(2×2)</small></span><div class="mx" id="gR"></div>
+</div>
+<div class="note" id="n1"></div>
+<div class="note" id="n2" style="margin-top:8px"></div>
+<div style="margin-top:12px"><button class="b" id="rnd1">Números al azar</button></div>
+</section>
+
+<section>
+<h2>2. El determinante como área</h2>
+<p class="mu">Las columnas de la matriz son dos flechas. El determinante es el área (con signo) del paralelogramo que forman.</p>
+<div class="row" style="align-items:flex-start">
+ <svg id="pl" viewBox="0 0 360 360" role="img" aria-label="Paralelogramo formado por las dos columnas de la matriz"></svg>
+ <div style="flex:1 1 260px">
+  <div class="mx" id="gD" style="margin-bottom:12px"></div>
+  <div class="sl"><span class="k1">a₁</span><span></span><span></span></div>
+  <div class="sl"><label for="sa">a</label><input type="range" id="sa" min="-4" max="4" value="2"><b id="oa">2</b></div>
+  <div class="sl"><label for="sc">c</label><input type="range" id="sc" min="-4" max="4" value="1"><b id="oc">1</b></div>
+  <div class="sl"><span class="k2">a₂</span><span></span><span></span></div>
+  <div class="sl"><label for="sb">b</label><input type="range" id="sb" min="-4" max="4" value="1"><b id="ob">1</b></div>
+  <div class="sl"><label for="sd">d</label><input type="range" id="sd" min="-4" max="4" value="3"><b id="od">3</b></div>
+  <div class="note" id="nd" style="margin-top:10px"></div>
+ </div>
+</div>
+<p class="mu">Prueba a poner a₂ = 2·a₁, por ejemplo a = 2, c = 1, b = 4, d = 2: el paralelogramo se aplasta y el determinante vale 0.</p>
+</section>
+
+<section>
+<h2>3. Practica</h2>
+<div class="tabs" role="group" aria-label="Tipo de ejercicio">
+ <button class="b" data-m="mul" aria-pressed="true">Multiplicar 2×2</button>
+ <button class="b" data-m="mul3" aria-pressed="false">Multiplicar 3×3</button>
+ <button class="b" data-m="mul23" aria-pressed="false">2×3 por 3×2</button>
+ <button class="b" data-m="mul32" aria-pressed="false">3×2 por 2×3</button>
+ <button class="b" data-m="d2" aria-pressed="false">Determinante 2×2</button>
+ <button class="b" data-m="d3" aria-pressed="false">Determinante 3×3</button>
+ <span class="stat" id="stat">Aciertos: 0 de 0</span>
+</div>
+<details class="note" id="how" style="margin:0 0 14px" open><summary style="cursor:pointer;font-weight:600">¿Cómo se hace?</summary><div id="howb"></div></details>
+<p class="mu" id="cnote" style="display:none;margin:0 0 10px">Cambia los números de las matrices y resuelve tu propio ejercicio. No cuenta en el marcador.</p>
+<div class="row" id="prob"></div>
+<div class="row" style="margin-top:0"><span class="lbl" id="ansLbl"></span><div class="mx" id="ans"></div></div>
+<div class="note" id="hint" style="margin:0 0 12px;display:none"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+ <button class="b" id="chk">Comprobar</button>
+ <button class="b" id="sol">Ver solución</button>
+ <button class="b" id="nxt">Otro ejercicio</button>
+ <button class="b" id="cus" aria-pressed="false">Poner mis números</button>
+</div>
+<div class="fb" id="fb" role="status"></div>
+<div class="note" id="steps" style="display:none"></div>
+</section>
+<section>
+<h2>4. Práctica tipo evaluación</h2>
+<p class="mu">Ejercicios como los de la evaluación formativa N.º 4: vectores, operaciones con matrices, ecuaciones matriciales y determinantes con parámetros. Los números cambian cada vez. Los resultados con decimales van con 2 decimales.</p>
+<details class="note" style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Estructura y reglas de la evaluación</summary>
+<div style="overflow-x:auto;margin-top:8px"><table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.5">
+<tr style="text-align:left"><th style="padding:6px 8px;border-bottom:1px solid var(--bd)">Pregunta</th><th style="padding:6px 8px;border-bottom:1px solid var(--bd)">Puntaje</th><th style="padding:6px 8px;border-bottom:1px solid var(--bd)">Partes (puntos)</th></tr>
+<tr><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">1. Vectores en el plano (robot móvil)</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">20</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">a) 4, b) 4, c) 6, d) 6</td></tr>
+<tr><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">2. Vectores en el espacio (sensores)</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">24</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">a) 6, b) 5, c) 8, d) 5</td></tr>
+<tr><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">3. Operaciones con matrices</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">24</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">a) 6, b) 8, c) 5, d) 5</td></tr>
+<tr><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">4. Ecuación matricial de orden 3</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">22</td><td style="padding:6px 8px;border-bottom:1px solid var(--bd)">a) 12, b) 10</td></tr>
+<tr><td style="padding:6px 8px">5. Determinantes con parámetros</td><td style="padding:6px 8px">10</td><td style="padding:6px 8px">a) 4, b) 6</td></tr></table></div>
+<ul style="margin:10px 0 0;padding-left:20px"><li>Total: 100 puntos en 140 minutos. La nota 4,0 se obtiene con el 60%, es decir, 60 puntos.</li><li>Escribe los procedimientos: la respuesta sola no justifica el puntaje.</li><li>Calculadora científica no programable, con los ángulos en grados (DEG).</li><li>Resultados exactos cuando se pueda. Si aproximas, usa coma decimal y 2 decimales, y conserva los decimales durante los cálculos.</li><li>Respeta el orden de los productos matriciales y comprueba las dimensiones.</li></ul></details>
+<details class="note" style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Formulario de la evaluación</summary>
+<ul style="margin:8px 0 0;padding-left:20px"><li><b>Vectores:</b> AB = B − A; ‖u‖ = √(u₁² + … + uₙ²); d(A, B) = ‖B − A‖. Suma, resta y multiplicación por un escalar se hacen componente a componente.</li><li><b>Producto escalar y ángulo:</b> u·v = Σ uᵢvᵢ; cos θ = u·v / (‖u‖‖v‖) para vectores no nulos; son perpendiculares si u·v = 0.</li><li><b>Producto vectorial:</b> u×v = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁). Es perpendicular a ambos factores.</li><li><b>Matrices:</b> si A es m×n y B es n×p, AB es m×p; (AB)ᵢⱼ = Σ aᵢₖbₖⱼ; (Aᵀ)ᵢⱼ = aⱼᵢ; AI = IA = A.</li><li><b>Determinante 2×2:</b> det = ad − bc.</li><li><b>Determinante 3×3:</b> det = a(ei − fh) − b(di − fg) + c(dh − eg), con las letras a b c / d e f / g h i por filas.</li></ul></details>
+<details class="note" style="margin:10px 0"><summary style="cursor:pointer;font-weight:600">Contexto de los problemas y errores frecuentes</summary>
+<p style="margin:8px 0 4px"><b>Contexto</b></p>
+<ul style="margin:0;padding-left:20px"><li>En la pregunta 1 cada vector es un desplazamiento de un robot en metros. Sumarlos da el desplazamiento total, y la norma del resultado es la distancia en línea recta desde el punto de partida.</li><li>En la pregunta 2 los puntos P, Q, R y S son sensores en una celda, también en metros. Un vector entre dos puntos es extremo menos origen, y el producto vectorial entrega una dirección perpendicular al plano que forman dos vectores.</li><li>En las preguntas 3 a 5 las matrices son datos de un modelo. Lo que importa es operar con orden y revisar dimensiones.</li></ul>
+<p style="margin:10px 0 4px"><b>Errores frecuentes</b></p>
+<ul style="margin:0;padding-left:20px"><li>Signos: restar un número negativo suma. Escribe los negativos entre paréntesis para no perderlos.</li><li>PQ es Q − P, no P − Q.</li><li>Ángulos: calculadora en DEG y no redondees antes de aplicar cos⁻¹.</li><li>El producto escalar da un número. El producto vectorial da un vector.</li><li>AB no es igual a BA. Antes de multiplicar, comprueba que las columnas de la primera sean las filas de la segunda.</li><li>No existe la división de matrices: para despejar X suma o resta lo mismo en ambos lados y respeta el orden de los productos.</li><li>Transpuesta con escalar: multiplica primero por el escalar y después transpón.</li><li>Determinante 3×3: los signos van + − + y conviene desarrollar por la fila o columna con más ceros.</li><li>Que det C sea igual a det D no significa que C sea igual a D: son números distintos de las matrices.</li><li>En ecuaciones con parámetros que dan t², recuerda las dos soluciones, positiva y negativa.</li></ul></details>
+<div class="row" style="margin:10px 0"><label for="gsel" class="lbl">Tema</label><select id="gsel"></select></div>
+<details class="note" id="ghow" open style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Cómo se hace?</summary><div id="ghowb"></div></details>
+<div class="note" id="gq" style="margin-bottom:12px"></div>
+<div class="mx" id="gf" style="margin-bottom:12px"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b" id="gchk">Comprobar</button><button class="b" id="gsolb">Ver solución</button><button class="b" id="gnew">Otro ejercicio</button></div>
+<div class="fb" id="gfb" role="status"></div>
+<div class="note" id="gsol" style="display:none"></div>
+</section>
+</main>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var ri=function(a,b){return a+Math.floor(Math.random()*(b-a+1))};
+function grid(el,vals,cb){
+ el.style.gridTemplateColumns='repeat('+vals[0].length+',54px)';el.innerHTML='';el.cells=[];
+ vals.forEach(function(row,i){el.cells[i]=[];row.forEach(function(v,j){
+  var x=document.createElement('input');x.type='number';x.value=v;x.dataset.r=i;x.dataset.c=j;
+  x.addEventListener('input',function(){vals[i][j]=Number(x.value)||0;cb()});
+  el.appendChild(x);el.cells[i][j]=x})})}
+function mhtml(M){return '<div class="mx" style="grid-template-columns:repeat('+M[0].length+',auto)">'+M.map(function(r,i){return r.map(function(v,j){return '<span data-r="'+i+'" data-c="'+j+'">'+v+'</span>'}).join('')}).join('')+'</div>'}
+var A=[[1,2,3],[4,5,6]],B=[[1,0],[2,1],[3,2]],sel=[0,0];
+function mul(){
+ var R=[[0,0],[0,0]];
+ for(var i=0;i<2;i++)for(var j=0;j<2;j++)for(var k=0;k<3;k++)R[i][j]+=A[i][k]*B[k][j];
+ var g=$('gR');g.style.gridTemplateColumns='repeat(2,54px)';g.innerHTML='';
+ R.forEach(function(row,i){row.forEach(function(v,j){
+  var b=document.createElement('button');b.textContent=v;b.setAttribute('aria-label','Casilla fila '+(i+1)+', columna '+(j+1));
+  if(i==sel[0]&&j==sel[1])b.className='sel';
+  b.onclick=function(){sel=[i,j];mul()};g.appendChild(b)})});
+ var i=sel[0],j=sel[1];
+ for(var r=0;r<2;r++)for(var k=0;k<3;k++)$('gA').cells[r][k].className=(r==i?'hl':'');
+ for(var k=0;k<3;k++)for(var c=0;c<2;c++)$('gB').cells[k][c].className=(c==j?'hl':'');
+ var t=[0,1,2].map(function(k){return '('+A[i][k]+')·('+B[k][j]+')'}).join(' + ');
+ $('n1').innerHTML='Casilla ('+(i+1)+', '+(j+1)+'): <span class="k1">fila '+(i+1)+' de A</span> · <span class="k2">columna '+(j+1)+' de B</span><br>= '+t+' = <span class="kc">'+R[i][j]+'</span>';
+ var cols=[0,1,2].map(function(k){return '<span class="k2">'+B[k][j]+'</span>·('+A[0][k]+', '+A[1][k]+')'}).join(' + ');
+ $('n2').innerHTML='Otra forma: la columna '+(j+1)+' de AB es una combinación de las columnas de A, con los números de la columna '+(j+1)+' de B como coeficientes:<br>'+cols+' = <span class="kc">('+R[0][j]+', '+R[1][j]+')</span>';
+}
+grid($('gA'),A,mul);grid($('gB'),B,mul);mul();
+$('rnd1').onclick=function(){
+ for(var i=0;i<2;i++)for(var k=0;k<3;k++){A[i][k]=ri(-3,5);$('gA').cells[i][k].value=A[i][k]}
+ for(var k=0;k<3;k++)for(var j=0;j<2;j++){B[k][j]=ri(-3,5);$('gB').cells[k][j].value=B[k][j]}
+ mul()};
+
+var D=[[2,1],[1,3]];
+function pt(x,y){return [180+x*18,180-y*18]}
+function drawD(){
+ var a=+$('sa').value,b=+$('sb').value,c=+$('sc').value,d=+$('sd').value;
+ $('oa').textContent=a;$('ob').textContent=b;$('oc').textContent=c;$('od').textContent=d;
+ var g=$('gD');g.style.gridTemplateColumns='repeat(2,54px)';
+ g.innerHTML='<span>'+a+'</span><span>'+b+'</span><span>'+c+'</span><span>'+d+'</span>';
+ var det=a*d-b*c,h='';
+ for(var i=-10;i<=10;i++){var p=pt(i,0),q=pt(0,i);
+  h+='<line x1="'+p[0]+'" y1="0" x2="'+p[0]+'" y2="360" stroke="var(--bd)" stroke-width=".5"/><line x1="0" y1="'+q[1]+'" x2="360" y2="'+q[1]+'" stroke="var(--bd)" stroke-width=".5"/>'}
+ h+='<line x1="0" y1="180" x2="360" y2="180" stroke="var(--mu)"/><line x1="180" y1="0" x2="180" y2="360" stroke="var(--mu)"/>';
+ var O=pt(0,0),P1=pt(a,c),P2=pt(b,d),S=pt(a+b,c+d),col=det<0?'var(--co)':'var(--a1)';
+ h+='<polygon points="'+[O,P1,S,P2].map(function(p){return p.join(',')}).join(' ')+'" fill="'+col+'" fill-opacity=".22" stroke="'+col+'" stroke-width="1" stroke-dasharray="4 3"/>';
+ h+='<line x1="'+O[0]+'" y1="'+O[1]+'" x2="'+P1[0]+'" y2="'+P1[1]+'" stroke="var(--a1)" stroke-width="3" stroke-linecap="round"/>';
+ h+='<line x1="'+O[0]+'" y1="'+O[1]+'" x2="'+P2[0]+'" y2="'+P2[1]+'" stroke="var(--a2)" stroke-width="3" stroke-linecap="round"/>';
+ h+='<circle cx="'+P1[0]+'" cy="'+P1[1]+'" r="5" fill="var(--a1)"/><circle cx="'+P2[0]+'" cy="'+P2[1]+'" r="5" fill="var(--a2)"/>';
+ h+='<text x="'+(P1[0]+8)+'" y="'+(P1[1]-8)+'" fill="var(--a1)" font-size="14">a₁</text><text x="'+(P2[0]+8)+'" y="'+(P2[1]-8)+'" fill="var(--a2)" font-size="14">a₂</text>';
+ $('pl').innerHTML=h;
+ var m=det==0?'El paralelogramo se aplastó en una línea: la matriz no tiene inversa.':det<0?'Es negativo: la matriz da vuelta el plano. El área es '+Math.abs(det)+'.':'La matriz multiplica las áreas por '+det+'.';
+ $('nd').innerHTML='det = a·d − b·c = ('+a+')·('+d+') − ('+b+')·('+c+') = <span class="kc">'+det+'</span><br>'+m;
+}
+['sa','sb','sc','sd'].forEach(function(i){$(i).addEventListener('input',drawD)});drawD();
+
+var mode='mul',P,tot=0,okc=0,done=false;
+function det2(M){return M[0][0]*M[1][1]-M[0][1]*M[1][0]}
+function det3(M){return M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0])}
+var DM={mul:[2,2,2],mul3:[3,3,3],mul23:[2,3,2],mul32:[3,2,3]};
+var MUL='<ol style="margin:6px 0;padding-left:22px"><li>Revisa las dimensiones: las columnas de A deben ser iguales a las filas de B. El resultado tiene las filas de A y las columnas de B.</li><li>Para la casilla (i, j) toma la <span class="k1">fila i de A</span> y la <span class="k2">columna j de B</span>.</li><li>Multiplica el primero con el primero, el segundo con el segundo, y así hasta el final.</li><li>Suma todos esos productos. Ese número va en la casilla (i, j).</li><li>Repite con la siguiente casilla.</li></ol>';
+var HOW={mul:MUL,mul3:MUL,mul23:MUL,mul32:MUL,d2:'<ol style="margin:6px 0;padding-left:22px"><li>Con la matriz (a b / c d), multiplica la diagonal principal: a·d.</li><li>Multiplica la otra diagonal: b·c.</li><li>Réstalas: a·d − b·c. Cuidado con los signos si hay números negativos.</li></ol>',d3:'<ol style="margin:6px 0;padding-left:22px"><li>Toma cada número de la primera fila.</li><li>Para cada uno, tacha su fila y su columna: queda una matriz 2×2.</li><li>Calcula ese 2×2 con la regla de la cruz (a·d − b·c).</li><li>Multiplica cada número por su 2×2 y alterna los signos: + − +.</li><li>Suma los tres términos.</li></ol>'};
+function pm(X,Y){return X.map(function(r,i){return Y[0].map(function(_,j){return r.reduce(function(s,v,k){return s+v*Y[k][j]},0)})})}
+function rm(n,m,lo,hi){var M=[];for(var i=0;i<n;i++){M[i]=[];for(var j=0;j<m;j++)M[i][j]=ri(lo,hi)}return M}
+function hl(idx){var c=DM[mode][2],i=Math.floor(idx/c),j=idx%c,m=$('prob').querySelectorAll('.mx');Array.prototype.forEach.call(m[0].children,function(s){s.className=s.dataset.r==i?'hl':''});Array.prototype.forEach.call(m[1].children,function(s){s.className=s.dataset.c==j?'hl':''});var h=$('hint');h.style.display='block';h.innerHTML='Casilla ('+(i+1)+', '+(j+1)+'): <span class="k1">fila '+(i+1)+' de A</span> · <span class="k2">columna '+(j+1)+' de B</span>.<br>'+P.B.map(function(_,k){return '('+P.A[i][k]+')·('+P.B[k][j]+')'}).join(' + ')+' = ?'}
+function newP(){
+ done=false;$('fb').textContent='';$('fb').className='fb';$('steps').style.display='none';$('hint').style.display='none';$('howb').innerHTML=HOW[mode];
+ var an=$('ans');an.style.gridTemplateColumns='repeat('+(DM[mode]?DM[mode][2]:1)+',54px)';an.innerHTML='';
+ if(DM[mode]){var d=DM[mode],n=d[0]*d[2];P={A:rm(d[0],d[1],-3,3),B:rm(d[1],d[2],-3,3)};P.R=pm(P.A,P.B);
+  $('prob').innerHTML='<span class="lbl">A <small class="mu">('+P.A.length+'×'+P.A[0].length+')</small></span>'+mhtml(P.A)+'<span class="op">·</span><span class="lbl">B <small class="mu">('+P.B.length+'×'+P.B[0].length+')</small></span>'+mhtml(P.B);$('ansLbl').textContent='AB ('+P.R.length+'×'+P.R[0].length+') =';
+  for(var i=0;i<n;i++)an.insertAdjacentHTML('beforeend','<input type="number" placeholder="'+(Math.floor(i/d[2])+1)+','+(i%d[2]+1)+'" aria-label="Casilla fila '+(Math.floor(i/d[2])+1)+', columna '+(i%d[2]+1)+'">');Array.prototype.forEach.call(an.children,function(x,i){x.addEventListener('focus',function(){hl(i)})});hl(0)}
+ else{var n=mode=='d2'?2:3;P={A:rm(n,n,mode=='d2'?-5:-3,mode=='d2'?5:3)};P.R=n==2?det2(P.A):det3(P.A);
+  $('prob').innerHTML='<span class="lbl">det</span>'+mhtml(P.A);$('ansLbl').textContent='=';an.insertAdjacentHTML('beforeend','<input type="number" aria-label="Respuesta">')}
+}
+var custom=false;
+function recalc(){P.R=DM[mode]?pm(P.A,P.B):(mode=='d2'?det2(P.A):det3(P.A));$('fb').textContent='';$('fb').className='fb';$('steps').style.display='none';Array.prototype.forEach.call($('ans').children,function(x){x.className=''})}
+function mkEdit(){var ms=$('prob').querySelectorAll('.mx');(DM[mode]?['A','B']:['A']).forEach(function(k,n){var old=ms[n],g=document.createElement('div');g.className='mx';old.parentNode.replaceChild(g,old);grid(g,P[k],recalc)});if(DM[mode])hl(0)}
+var _np=newP;newP=function(){_np();if(custom)mkEdit()};
+function vals(){return Array.prototype.map.call($('ans').children,function(x){return x.value})}
+$('chk').onclick=function(){
+ var v=vals();if(v.some(function(x){return x===''})){$('fb').className='fb er';$('fb').textContent='Escribe una respuesta en cada casilla primero.';return}
+ var want=DM[mode]?[].concat.apply([],P.R):[P.R];
+ var good=v.every(function(x,i){return Number(x)===want[i]});
+ if(!done&&!custom){tot++;if(good)okc++;done=true;$('stat').textContent='Aciertos: '+okc+' de '+tot}
+ $('fb').className='fb '+(good?'ok':'er');
+ var cc=DM[mode]?DM[mode][2]:1,bad=[];
+ Array.prototype.forEach.call($('ans').children,function(x,i){var ok=Number(x.value)===want[i];x.className=ok?'good':'bad';if(!ok)bad.push('('+(Math.floor(i/cc)+1)+', '+(i%cc+1)+')')});
+ $('fb').textContent=good?'Correcto.':DM[mode]?'Revisa '+(bad.length>1?'estas casillas: ':'esta casilla: ')+bad.join(', ')+'. Las que están en verde ya están bien.':'Esa respuesta no es correcta. Revisa los signos y vuelve a intentar, o mira la solución.'};
+$('sol').onclick=function(){
+ var s,A=P.A;
+ if(DM[mode]){var B=P.B,rg=function(n){return Array.apply(null,Array(n)).map(function(_,q){return q})};s=rg(A.length).map(function(i){return rg(B[0].length).map(function(j){return 'Casilla ('+(i+1)+', '+(j+1)+'): '+rg(B.length).map(function(k){return '('+A[i][k]+')·('+B[k][j]+')'}).join(' + ')+' = '+rg(B.length).map(function(k){return '('+A[i][k]*B[k][j]+')'}).join(' + ')+' = <span class="kc">'+P.R[i][j]+'</span>'}).join('<br>')}).join('<br>')}
+ else if(mode=='d2'){s='('+A[0][0]+')·('+A[1][1]+') − ('+A[0][1]+')·('+A[1][0]+') = ('+A[0][0]*A[1][1]+') − ('+A[0][1]*A[1][0]+') = <span class="kc">'+P.R+'</span>'}
+ else{var m1=A[1][1]*A[2][2]-A[1][2]*A[2][1],m2=A[1][0]*A[2][2]-A[1][2]*A[2][0],m3=A[1][0]*A[2][1]-A[1][1]*A[2][0];s='Paso 1, los tres 2×2 con la regla de la cruz:<br>· Sin la columna 1: ('+A[1][1]+')·('+A[2][2]+') − ('+A[1][2]+')·('+A[2][1]+') = '+m1+'<br>· Sin la columna 2: ('+A[1][0]+')·('+A[2][2]+') − ('+A[1][2]+')·('+A[2][0]+') = '+m2+'<br>· Sin la columna 3: ('+A[1][0]+')·('+A[2][1]+') − ('+A[1][1]+')·('+A[2][0]+') = '+m3+'<br>Paso 2, multiplica por el número de la primera fila y alterna signos (+ − +):<br>('+A[0][0]+')·('+m1+') − ('+A[0][1]+')·('+m2+') + ('+A[0][2]+')·('+m3+')<br>= ('+A[0][0]*m1+') − ('+A[0][1]*m2+') + ('+A[0][2]*m3+') = <span class="kc">'+P.R+'</span>'}
+ $('steps').innerHTML=s;$('steps').style.display='block'};
+$('nxt').onclick=newP;
+$('ans').addEventListener('input',function(e){e.target.className=''});
+$('cus').onclick=function(){custom=!custom;this.setAttribute('aria-pressed',custom);this.textContent=custom?'Usar números al azar':'Poner mis números';$('cnote').style.display=custom?'block':'none';if(custom){mkEdit();recalc()}else newP()};
+document.querySelectorAll('.tabs [data-m]').forEach(function(b){b.onclick=function(){
+ mode=b.dataset.m;document.querySelectorAll('.tabs [data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});newP()}});
+newP();
+var nz=function(n,l,h){var v;do{v=Array.from({length:n},function(){return ri(l,h)})}while(v.every(function(x){return x==0}));return v};
+var dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),vs=v=>'('+v.join(', ')+')',f2=x=>String(Math.round(x*100)/100).replace('.',','),T=M=>M[0].map((_,j)=>M.map(r=>r[j])),ad=(M,N,s)=>M.map((r,i)=>r.map((v,j)=>v+s*N[i][j])),sc=(M,k)=>M.map(r=>r.map(v=>v*k)),fl=M=>[].concat.apply([],M),mf=M=>fl(M).map((v,i)=>({l:(Math.floor(i/M[0].length)+1)+','+(i%M[0].length+1),v:v})),nm=v=>Math.sqrt(dot(v,v)),sg=x=>x<0?'('+x+')':x,p3=()=>[ri(-3,4),ri(-3,4),ri(-3,4)],cr3=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],K=x=>'<span class="kc">'+x+'</span>',xyz=p=>['x','y','z'].map(l=>({l:p?p+' '+l:l}));
+var GT={};
+GT.r=()=>{var a=nz(2,-4,4),b=nz(2,-4,4),c=nz(2,-4,4),m=ri(2,3),r=[0,1].map(i=>m*a[i]-b[i]+c[i]);return{q:'a = '+vs(a)+', b = '+vs(b)+', c = '+vs(c)+'. Calcula r = '+m+'a − b + c.',cols:2,f:[{l:'x',v:r[0]},{l:'y',v:r[1]}],s:'<b>Idea:</b> las operaciones se hacen componente a componente y de izquierda a derecha. El signo − afecta solo a b (restar b es lo mismo que sumar −b), y c se suma. Es distinto de '+m+'a − (b + c), donde el − afectaría a las dos.<br>Paso 1: '+m+'a = '+m+'·'+vs(a)+' = '+vs(a.map(x=>m*x))+'<br>Paso 2: −b = (−1)·'+vs(b)+' = '+vs(b.map(x=>-x))+' (cambia el signo de cada componente)<br>Paso 3, componente x: '+m+'·'+sg(a[0])+' − '+sg(b[0])+' + '+sg(c[0])+' = '+(m*a[0])+' − '+sg(b[0])+' + '+sg(c[0])+' = '+r[0]+'<br>Paso 3, componente y: '+m+'·'+sg(a[1])+' − '+sg(b[1])+' + '+sg(c[1])+' = '+(m*a[1])+' − '+sg(b[1])+' + '+sg(c[1])+' = '+r[1]+'<br>Resultado: r = '+K(vs(r))}};
+GT.dist=()=>{var a,b;do{a=nz(2,-4,4);b=nz(2,-4,4)}while(a+''==b+'');var d=[b[0]-a[0],b[1]-a[1]],n=dot(d,d);return{q:'a = '+vs(a)+' y b = '+vs(b)+', con origen común. Calcula la distancia entre sus extremos.',cols:1,f:[{l:'d'}].map(x=>({l:'d',v:Math.sqrt(n)})),s:'b − a = '+vs(d)+'<br>d = √('+sg(d[0])+'² + '+sg(d[1])+'²) = √'+n+' ≈ '+K(f2(Math.sqrt(n)))}};
+GT.ang=()=>{var a=nz(2,-4,4),b=nz(2,-4,4),d=dot(a,b),c=Math.max(-1,Math.min(1,d/(nm(a)*nm(b)))),t=Math.acos(c)*180/Math.PI;return{q:'a = '+vs(a)+' y b = '+vs(b)+'. Calcula a·b y el ángulo entre ambos (en grados).',cols:2,f:[{l:'a·b',v:d},{l:'θ (°)',v:t}],s:'a·b = '+a.map((x,i)=>sg(x)+'·'+sg(b[i])).join(' + ')+' = '+K(d)+'<br>cos θ = '+d+' / (√'+dot(a,a)+'·√'+dot(b,b)+') = '+f2(c)+'<br>θ = '+K(f2(t)+'°')}};
+GT.k=()=>{var a,b,c;do{a=nz(2,-4,4);b=nz(2,-4,4);c=nz(2,-4,4)}while(dot(b,c)==0);var ac=dot(a,c),bc=dot(b,c),k=-ac/bc;return{q:'a = '+vs(a)+', b = '+vs(b)+', c = '+vs(c)+'. Determina k para que a + k·b sea perpendicular a c.',cols:1,f:[{l:'k',v:k}],s:'(a + k·b)·c = 0 → a·c + k·(b·c) = 0<br>'+ac+' + k·'+sg(bc)+' = 0 → k = '+K(f2(k))}};
+GT.pq=()=>{var P=p3(),Q=p3(),R=p3(),u=Q.map((x,i)=>x-P[i]),v=R.map((x,i)=>x-P[i]),f=xyz('PQ').concat(xyz('PR'));u.concat(v).forEach((x,i)=>f[i].v=x);return{q:'P = '+vs(P)+', Q = '+vs(Q)+', R = '+vs(R)+'. Calcula PQ (fila 1) y PR (fila 2).',cols:3,f:f,s:'PQ = Q − P = '+K(vs(u))+'<br>PR = R − P = '+K(vs(v))}};
+GT.dot3=()=>{var P=p3(),Q=p3(),R=p3(),u=Q.map((x,i)=>x-P[i]),v=R.map((x,i)=>x-P[i]),d=dot(u,v);return{q:'P = '+vs(P)+', Q = '+vs(Q)+', R = '+vs(R)+'. Calcula PQ·PR e indica si el ángulo entre PQ y PR es agudo, recto u obtuso.',cols:2,f:[{l:'PQ·PR',v:d},{l:'Ángulo',o:['agudo','recto','obtuso'],v:d>0?'agudo':d==0?'recto':'obtuso'}],s:'PQ = '+vs(u)+', PR = '+vs(v)+'<br>PQ·PR = '+u.map((x,i)=>sg(x)+'·'+sg(v[i])).join(' + ')+' = '+K(d)+'<br>Si es positivo el ángulo es agudo, si es 0 es recto y si es negativo es obtuso: '+K(d>0?'agudo':d==0?'recto':'obtuso')}};
+GT.cross=()=>{var u=nz(3,-3,3),v=nz(3,-3,3),w=cr3(u,v);return{q:'u = '+vs(u)+' y v = '+vs(v)+'. Calcula u × v.',cols:3,f:xyz().map((x,i)=>({l:x.l,v:w[i]})),s:'x: '+sg(u[1])+'·'+sg(v[2])+' − '+sg(u[2])+'·'+sg(v[1])+' = '+w[0]+'<br>y: '+sg(u[2])+'·'+sg(v[0])+' − '+sg(u[0])+'·'+sg(v[2])+' = '+w[1]+'<br>z: '+sg(u[0])+'·'+sg(v[1])+' − '+sg(u[1])+'·'+sg(v[0])+' = '+w[2]+'<br>u × v = '+K(vs(w))}};
+GT.perp=()=>{var u,v,w;do{u=nz(3,-3,3);v=nz(3,-3,3);w=cr3(u,v)}while(w.every(x=>x==0));return{q:'u = '+vs(u)+' y v = '+vs(v)+'. Escribe un vector w distinto de cero que sea perpendicular a u y a v. Hay muchas respuestas correctas.',cols:3,f:xyz(),chk:z=>{var a=dot(u,z),b=dot(v,z),n=z.some(x=>x!=0),ok=Math.abs(a)<1e-9&&Math.abs(b)<1e-9&&n;return{ok:ok,msg:ok?'Correcto: u·w = 0 y v·w = 0.':'Tu vector da u·w = '+f2(a)+' y v·w = '+f2(b)+(n?'':' (el vector nulo no sirve)')+'. Ambos deben ser 0.'}},s:'Una opción es w = u × v = '+K(vs(w))+'<br>Verificación: u·w = '+dot(u,w)+' y v·w = '+dot(v,w)+'. También sirve cualquier múltiplo de w.'}};
+GT.mops=()=>{var B=rm(2,3,-3,3),A=rm(3,2,-3,3),C=rm(2,2,-3,3),D=rm(2,2,-3,3),k=ri(2,3),BA=pm(B,A),CD=pm(C,D),R=ad(BA,CD,-k);return{q:'B = '+mhtml(B)+' A = '+mhtml(A)+' C = '+mhtml(C)+' D = '+mhtml(D)+'<br>Calcula BA − '+k+'CD.',cols:2,f:mf(R),s:'BA (2×3 por 3×2 da 2×2) = '+mhtml(BA)+'<br>CD = '+mhtml(CD)+' y '+k+'CD = '+mhtml(sc(CD,k))+'<br>BA − '+k+'CD = '+mhtml(R)}};
+GT.transp=()=>{var C=rm(2,2,-3,3),D=rm(2,2,-3,3),k=ri(2,3),M=ad(C,D,-k),R=T(M);return{q:'C = '+mhtml(C)+' D = '+mhtml(D)+'<br>Calcula (C − '+k+'D)ᵀ.',cols:2,f:mf(R),s:k+'D = '+mhtml(sc(D,k))+'<br>C − '+k+'D = '+mhtml(M)+'<br>Transpuesta (filas pasan a columnas): '+mhtml(R)}};
+GT.eqn=()=>{var A=rm(3,3,-2,2),B=rm(3,3,-2,2),C=rm(3,3,-2,2),k1=ri(2,3),k2=ri(2,3),CA=pm(C,A),Bt=T(sc(B,k2)),X=ad(ad(CA,A,-k1),Bt,1);return{q:'A = '+mhtml(A)+' B = '+mhtml(B)+' C = '+mhtml(C)+'<br>Determina X tal que X + '+k1+'A·I₃ − ('+k2+'B)ᵀ = C·A.',cols:3,f:mf(X),s:'Como A·I₃ = A, se despeja: X = CA − '+k1+'A + ('+k2+'B)ᵀ<br>CA = '+mhtml(CA)+' '+k1+'A = '+mhtml(sc(A,k1))+' ('+k2+'B)ᵀ = '+mhtml(Bt)+'<br>X = '+mhtml(X)}};
+GT.dp2=()=>{var b=nz(1,-4,4)[0],c=nz(1,-4,4)[0],d=[2,3,4,-2,-3][ri(0,4)],x=ri(-4,6),k=x*d-b*c;return{q:'Determina x para que det '+mhtml([['x',b],[c,d]])+' = '+k+'.',cols:1,f:[{l:'x',v:x}],s:'x·'+sg(d)+' − '+sg(b)+'·'+sg(c)+' = '+k+' → '+d+'x = '+(k+b*c)+' → x = '+K(x)}};
+GT.dp3=()=>{var a=nz(1,-4,4)[0],b=nz(1,-4,4)[0],c=ri(-3,3),e=ri(-3,3),t=ri(1,4),k=t*t-a*b;return{q:'Determina todos los valores reales de t para que det '+mhtml([['t',a,0],[b,'t',0],[c,e,1]])+' = '+k+'.',cols:2,f:[{l:'t menor',v:-t},{l:'t mayor',v:t}],s:'Desarrollando por la tercera columna: det = 1·(t·t − '+sg(a)+'·'+sg(b)+') = t² − '+sg(a*b)+'<br>t² − '+sg(a*b)+' = '+k+' → t² = '+(k+a*b)+' → t = '+K('±'+t)}};
+var GL=[['Vectores',[['r','1a · Combinar vectores (2D)'],['dist','1b · Distancia entre extremos'],['ang','1c · Producto escalar y ángulo'],['k','1d · Valor de k para perpendicularidad'],['pq','2a · Vectores entre puntos (3D)'],['dot3','2b · Producto escalar y tipo de ángulo'],['cross','2c · Producto vectorial'],['perp','2d · Vector perpendicular a dos vectores']]],['Matrices',[['mops','3b · BA − kCD'],['transp','3d · Transpuesta de C − kD']]],['Ecuaciones y parámetros',[['eqn','4a · Despejar X en una ecuación matricial'],['dp2','5a · Parámetro x en un determinante 2×2'],['dp3','5b · Parámetro t en un determinante 3×3']]]],gcur;
+$('gsel').innerHTML=GL.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</optgroup>').join('');
+var O=function(){return '<ol style="margin:6px 0;padding-left:22px">'+[].map.call(arguments,function(i){return '<li>'+i+'</li>'}).join('')+'</ol>'};
+var HOW2={r:O('Multiplica el vector por el escalar: cada componente por ese número (m·a).','Aplica la suma y la resta componente a componente, de izquierda a derecha: la x con la x y la y con la y.','Cuidado con el signo: en «2a − b + c» el signo menos afecta solo a b (restar b es sumar −b), y c se suma. No es lo mismo que 2a − (b + c).','Escribe el resultado como (x, y).'),dist:O('Resta los vectores, extremo menos extremo: b − a.','Calcula la norma de esa resta: d = √(x² + y²).','Deja el resultado exacto con raíz, o aproxima a 2 decimales con coma.'),ang:O('Producto escalar: multiplica componente a componente y suma, a·b = a₁b₁ + a₂b₂.','Calcula las normas ‖a‖ = √(a₁² + a₂²) y ‖b‖ igual.','Aplica cos θ = a·b / (‖a‖‖b‖).','Obtén θ con cos⁻¹ en la calculadora, en modo DEG.'),k:O('Escribe a + k·b componente a componente.','Perpendicular significa producto escalar igual a 0: (a + k·b)·c = 0.','Distribuye: a·c + k·(b·c) = 0.','Despeja k = −(a·c) / (b·c).'),pq:O('Un vector entre dos puntos es extremo menos origen: PQ = Q − P.','Resta componente a componente: x con x, y con y, z con z.','Haz lo mismo para PR.'),dot3:O('Calcula PQ y PR (extremo menos origen).','PQ·PR es la suma de los productos componente a componente.','Mira el signo: positivo es ángulo agudo, cero es recto y negativo es obtuso.'),cross:O('Usa la fórmula u×v = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁).','Calcula cada componente por separado, con cuidado en los signos de los negativos.','Para verificar, (u×v)·u y (u×v)·v deben dar 0.'),perp:O('El producto vectorial u×v es perpendicular a u y a v.','Calcula u×v componente a componente.','Verifica con productos escalares: u·w = 0 y v·w = 0.'),mops:O('Revisa dimensiones: 2×3 por 3×2 da 2×2, y 2×2 por 2×2 da 2×2, así que se pueden restar.','Calcula BA: casilla (i, j) = fila i de B · columna j de A.','Calcula CD igual y multiplica todas sus casillas por el escalar.','Resta casilla a casilla. Respeta el orden: BA no es lo mismo que AB.'),transp:O('Multiplica D por el escalar, casilla a casilla.','Resta C − kD casilla a casilla.','Transpón: la fila 1 pasa a ser la columna 1, la fila 2 la columna 2, y así.'),eqn:O('Despeja X: pasa al otro lado lo que acompaña a X, cambiando el signo.','Simplifica A·I₃ = A, porque la identidad no cambia nada. Queda X = CA − kA + (kB)ᵀ.','Calcula CA con fila por columna, respetando el orden.','Calcula kA y (kB)ᵀ: primero multiplica por el escalar y luego transpón.','Suma y resta casilla a casilla.'),dp2:O('Escribe el determinante con la fórmula a·d − b·c.','Igualálo al valor dado: x·d − b·c = k.','Despeja x: pasa b·c sumando y divide por d.'),dp3:O('Desarrolla por la tercera columna, que tiene dos ceros: solo sobrevive el 1 de abajo a la derecha.','Queda el determinante 2×2 de arriba a la izquierda: t·t − a·b.','Igualálo al valor dado y despeja t².','Saca raíz: hay dos soluciones, la positiva y la negativa.')};
+function newG(){gcur=GT[$('gsel').value]();$('gq').innerHTML=gcur.q;$('ghowb').innerHTML=HOW2[$('gsel').value];var f=$('gf');f.innerHTML='';f.style.gridTemplateColumns='repeat('+gcur.cols+',minmax(76px,auto))';gcur.f.forEach(x=>{var e;if(x.o){e=document.createElement('select');e.innerHTML='<option value="">'+x.l+'</option>'+x.o.map(o=>'<option>'+o+'</option>').join('')}else{e=document.createElement('input');e.type='number';e.step='any';e.placeholder=x.l}e.setAttribute('aria-label',x.l);f.appendChild(e)});$('gfb').textContent='';$('gfb').className='fb';$('gsol').style.display='none'}
+$('gsel').onchange=newG;$('gnew').onclick=newG;
+$('gsolb').onclick=()=>{$('gsol').innerHTML='<b>Desarrollo con tus números</b> (sigue los pasos de «Cómo se hace»)<br>'+gcur.s;$('gsol').style.display='block'};
+['input','change'].forEach(ev=>$('gf').addEventListener(ev,e=>{e.target.className=''}));
+$('gchk').onclick=()=>{var el=[...$('gf').children],v=el.map(x=>x.value),fb=$('gfb');if(v.some(x=>x==='')){fb.className='fb er';fb.textContent='Completa todas las casillas primero.';return}var bad=[],msg;if(gcur.chk){var r=gcur.chk(v.map(Number));el.forEach(x=>x.className=r.ok?'good':'bad');if(!r.ok)bad=[1];msg=r.msg}else{gcur.f.forEach((x,i)=>{var g=x.o?v[i]===x.v:Math.abs(Number(v[i])-x.v)<=(x.t||0.011);el[i].className=g?'good':'bad';if(!g)bad.push(x.l)});msg=bad.length?'Revisa: '+bad.join(', ')+'. Las que están en verde ya están bien.':'Correcto.'}fb.className='fb '+(bad.length?'er':'ok');fb.textContent=msg};
+var f4=x=>String(Math.round(x*1e4)/1e4).replace('.',','),cl=(X,Y)=>X.map((r,i)=>Y[0].map((_,j)=>'('+(i+1)+', '+(j+1)+'): '+r.map((v,k)=>sg(v)+'·'+sg(Y[k][j])).join(' + ')+' = '+dot(r,Y.map(q=>q[j]))).join('<br>')).join('<br>'),L=function(){return [].join.call(arguments,'<br>')},sub=(a,b)=>a.map((x,i)=>x-b[i]),pr=(a,b)=>a.map((x,i)=>sg(x)+'·'+sg(b[i])).join(' + ');
+GT.dist=()=>{var a,b;do{a=nz(2,-4,4);b=nz(2,-4,4)}while(a+''==b+'');var d=sub(b,a),n=dot(d,d);return{q:'a = '+vs(a)+' y b = '+vs(b)+', con origen común. Calcula la distancia entre sus extremos.',cols:1,f:[{l:'d',v:Math.sqrt(n)}],s:L('Paso 1 · La distancia entre los extremos es la longitud del vector que los une. Primero resta extremo menos extremo:','b − a = ('+b[0]+' − '+sg(a[0])+', '+b[1]+' − '+sg(a[1])+') = '+vs(d),'Paso 2 · Calcula la norma de ese vector: d = √(x² + y²) = √('+sg(d[0])+'² + '+sg(d[1])+'²) = √('+d[0]*d[0]+' + '+d[1]*d[1]+') = √'+n,'Paso 3 · Aproxima a 2 decimales: d ≈ '+K(f2(Math.sqrt(n)))+'. Al elevar al cuadrado desaparece el signo negativo.')}};
+GT.ang=()=>{var a=nz(2,-4,4),b=nz(2,-4,4),d=dot(a,b),c=Math.max(-1,Math.min(1,d/(nm(a)*nm(b)))),t=Math.acos(c)*180/Math.PI;return{q:'a = '+vs(a)+' y b = '+vs(b)+'. Calcula a·b y el ángulo entre ambos (en grados).',cols:2,f:[{l:'a·b',v:d},{l:'θ (°)',v:t}],s:L('Paso 1 · Producto escalar (multiplica componente a componente y suma): a·b = '+pr(a,b)+' = '+K(d),'Paso 2 · Normas: ‖a‖ = √'+dot(a,a)+' y ‖b‖ = √'+dot(b,b),'Paso 3 · cos θ = a·b / (‖a‖·‖b‖) = '+d+' / (√'+dot(a,a)+'·√'+dot(b,b)+') ≈ '+f4(c),'Paso 4 · θ = cos⁻¹('+f4(c)+') ≈ '+K(f2(t)+'°')+'. Usa la calculadora en DEG y no redondees antes de este paso.',d>0?'Como a·b es positivo, el ángulo es agudo.':d<0?'Como a·b es negativo, el ángulo es obtuso.':'Como a·b = 0, los vectores son perpendiculares.')}};
+GT.k=()=>{var a,b,c;do{a=nz(2,-4,4);b=nz(2,-4,4);c=nz(2,-4,4)}while(dot(b,c)==0);var ac=dot(a,c),bc=dot(b,c),k=-ac/bc;return{q:'a = '+vs(a)+', b = '+vs(b)+', c = '+vs(c)+'. Determina k para que a + k·b sea perpendicular a c.',cols:1,f:[{l:'k',v:k}],s:L('Paso 1 · Escribe a + k·b componente a componente: ('+a[0]+' + k·'+sg(b[0])+', '+a[1]+' + k·'+sg(b[1])+')','Paso 2 · Perpendicular significa producto escalar 0 con c: ('+a[0]+' + k·'+sg(b[0])+')·'+sg(c[0])+' + ('+a[1]+' + k·'+sg(b[1])+')·'+sg(c[1])+' = 0','Paso 3 · Agrupa lo que no tiene k y lo que sí: a·c + k·(b·c) = 0, con a·c = '+pr(a,c)+' = '+ac+' y b·c = '+pr(b,c)+' = '+bc,'Paso 4 · Despeja: '+ac+' + k·'+sg(bc)+' = 0 → k = '+(-ac)+' / '+sg(bc)+' = '+K(f2(k)))}};
+GT.pq=()=>{var P=p3(),Q=p3(),R=p3(),u=sub(Q,P),v=sub(R,P),f=xyz('PQ').concat(xyz('PR')),ln=(n,E,O,w)=>n+' = '+E+' − '+O+': x: '+E[0]+' − '+sg(O[0])+' = '+w[0]+',  y: '+E[1]+' − '+sg(O[1])+' = '+w[1]+',  z: '+E[2]+' − '+sg(O[2])+' = '+w[2];u.concat(v).forEach((x,i)=>f[i].v=x);return{q:'P = '+vs(P)+', Q = '+vs(Q)+', R = '+vs(R)+'. Calcula PQ (fila 1) y PR (fila 2).',cols:3,f:f,s:L('Idea: un vector entre dos puntos es extremo menos origen, componente a componente.','Paso 1 · PQ = Q − P: x: '+Q[0]+' − '+sg(P[0])+' = '+u[0]+',  y: '+Q[1]+' − '+sg(P[1])+' = '+u[1]+',  z: '+Q[2]+' − '+sg(P[2])+' = '+u[2]+' → PQ = '+K(vs(u)),'Paso 2 · PR = R − P: x: '+R[0]+' − '+sg(P[0])+' = '+v[0]+',  y: '+R[1]+' − '+sg(P[1])+' = '+v[1]+',  z: '+R[2]+' − '+sg(P[2])+' = '+v[2]+' → PR = '+K(vs(v)))}};
+GT.dot3=()=>{var P=p3(),Q=p3(),R=p3(),u=sub(Q,P),v=sub(R,P),d=dot(u,v),tp=d>0?'agudo':d==0?'recto':'obtuso';return{q:'P = '+vs(P)+', Q = '+vs(Q)+', R = '+vs(R)+'. Calcula PQ·PR e indica si el ángulo entre PQ y PR es agudo, recto u obtuso.',cols:2,f:[{l:'PQ·PR',v:d},{l:'Ángulo',o:['agudo','recto','obtuso'],v:tp}],s:L('Paso 1 · Vectores (extremo menos origen): PQ = Q − P = '+vs(u)+' y PR = R − P = '+vs(v),'Paso 2 · Producto escalar: PQ·PR = '+pr(u,v)+' = '+K(d),'Paso 3 · El signo manda: positivo → agudo, cero → recto, negativo → obtuso. Aquí el resultado es '+(d>0?'positivo':d==0?'cero':'negativo')+', así que el ángulo es '+K(tp))}};
+var crs=(u,v,w)=>L('Paso 1 · Fórmula: u×v = (u₂v₃ − u₃v₂,  u₃v₁ − u₁v₃,  u₁v₂ − u₂v₁)','Paso 2 · Componente x: '+sg(u[1])+'·'+sg(v[2])+' − '+sg(u[2])+'·'+sg(v[1])+' = '+u[1]*v[2]+' − '+sg(u[2]*v[1])+' = '+w[0],'Paso 3 · Componente y (ojo: va al revés, u₃v₁ − u₁v₃): '+sg(u[2])+'·'+sg(v[0])+' − '+sg(u[0])+'·'+sg(v[2])+' = '+u[2]*v[0]+' − '+sg(u[0]*v[2])+' = '+w[1],'Paso 4 · Componente z: '+sg(u[0])+'·'+sg(v[1])+' − '+sg(u[1])+'·'+sg(v[0])+' = '+u[0]*v[1]+' − '+sg(u[1]*v[0])+' = '+w[2],'Resultado: u×v = '+K(vs(w)),'Verificación: (u×v)·u = '+pr(w,u)+' = '+dot(w,u)+' y (u×v)·v = '+pr(w,v)+' = '+dot(w,v)+'. Si no dan 0, hay un error de signo.');
+GT.cross=()=>{var u=nz(3,-3,3),v=nz(3,-3,3),w=cr3(u,v);return{q:'u = '+vs(u)+' y v = '+vs(v)+'. Calcula u × v.',cols:3,f:xyz().map((x,i)=>({l:x.l,v:w[i]})),s:crs(u,v,w)}};
+GT.perp=()=>{var u,v,w;do{u=nz(3,-3,3);v=nz(3,-3,3);w=cr3(u,v)}while(w.every(x=>x==0));return{q:'u = '+vs(u)+' y v = '+vs(v)+'. Escribe un vector w distinto de cero que sea perpendicular a u y a v. Hay muchas respuestas correctas.',cols:3,f:xyz(),chk:z=>{var a=dot(u,z),b=dot(v,z),n=z.some(x=>x!=0),ok=Math.abs(a)<1e-9&&Math.abs(b)<1e-9&&n;return{ok:ok,msg:ok?'Correcto: u·w = 0 y v·w = 0.':'Tu vector da u·w = '+f2(a)+' y v·w = '+f2(b)+(n?'':' (el vector nulo no sirve)')+'. Ambos deben ser 0. Pista: calcula u×v y revisa la componente y, que va u₃v₁ − u₁v₃.'}},s:L('Idea: el producto vectorial u×v es perpendicular a u y a v, así que sirve como w. También sirve v×u, que es el opuesto, y cualquier múltiplo no nulo.',crs(u,v,w))}};
+GT.mops=()=>{var B=rm(2,3,-3,3),A=rm(3,2,-3,3),C=rm(2,2,-3,3),D=rm(2,2,-3,3),k=ri(2,3),BA=pm(B,A),CD=pm(C,D),R=ad(BA,CD,-k);return{q:'B = '+mhtml(B)+' A = '+mhtml(A)+' C = '+mhtml(C)+' D = '+mhtml(D)+'<br>Calcula BA − '+k+'CD.',cols:2,f:mf(R),s:L('Paso 1 · Dimensiones: B es 2×3 y A es 3×2, así que BA es 2×2. C y D son 2×2, así que CD es 2×2 y las dos se pueden restar.','Paso 2 · BA (casilla (i, j) = fila i de B por columna j de A):<br>'+cl(B,A)+'<br>BA = '+mhtml(BA),'Paso 3 · CD:<br>'+cl(C,D)+'<br>CD = '+mhtml(CD)+' y '+k+'CD = '+mhtml(sc(CD,k)),'Paso 4 · Resta casilla a casilla: BA − '+k+'CD = '+mhtml(R))}};
+GT.transp=()=>{var C=rm(2,2,-3,3),D=rm(2,2,-3,3),k=ri(2,3),M=ad(C,D,-k),R=T(M);return{q:'C = '+mhtml(C)+' D = '+mhtml(D)+'<br>Calcula (C − '+k+'D)ᵀ.',cols:2,f:mf(R),s:L('Paso 1 · Multiplica D por '+k+', casilla a casilla: '+k+'D = '+mhtml(sc(D,k)),'Paso 2 · Resta casilla a casilla:<br>'+fl(C).map((v,i)=>'('+(Math.floor(i/2)+1)+', '+(i%2+1)+'): '+sg(v)+' − '+sg(k*fl(D)[i])+' = '+fl(M)[i]).join('<br>')+'<br>C − '+k+'D = '+mhtml(M),'Paso 3 · Transpon: las filas pasan a ser columnas (la fila 1 queda como columna 1, la fila 2 como columna 2): '+mhtml(R))}};
+GT.eqn=()=>{var A=rm(3,3,-2,2),B=rm(3,3,-2,2),C=rm(3,3,-2,2),k1=ri(2,3),k2=ri(2,3),CA=pm(C,A),kB=sc(B,k2),Bt=T(kB),X=ad(ad(CA,A,-k1),Bt,1);return{q:'A = '+mhtml(A)+' B = '+mhtml(B)+' C = '+mhtml(C)+'<br>Determina X tal que X + '+k1+'A·I₃ − ('+k2+'B)ᵀ = C·A.',cols:3,f:mf(X),s:L('Paso 1 · Despeja X: lo que está sumando pasa restando y lo que está restando pasa sumando. X = CA − '+k1+'A·I₃ + ('+k2+'B)ᵀ. Como A·I₃ = A, queda X = CA − '+k1+'A + ('+k2+'B)ᵀ. (No se divide por matrices.)','Paso 2 · CA, con el orden C por A (casilla (i, j) = fila i de C por columna j de A):<br>'+cl(C,A)+'<br>CA = '+mhtml(CA),'Paso 3 · '+k1+'A = '+mhtml(sc(A,k1)),'Paso 4 · ('+k2+'B)ᵀ: primero '+k2+'B = '+mhtml(kB)+' y luego se transpone: '+mhtml(Bt),'Paso 5 · Suma y resta casilla a casilla: X = CA − '+k1+'A + ('+k2+'B)ᵀ = '+mhtml(X))}};
+GT.dp2=()=>{var b=nz(1,-4,4)[0],c=nz(1,-4,4)[0],d=[2,3,4,-2,-3][ri(0,4)],x=ri(-4,6),k=x*d-b*c;return{q:'Determina x para que det '+mhtml([['x',b],[c,d]])+' = '+k+'.',cols:1,f:[{l:'x',v:x}],s:L('Paso 1 · Aplica ad − bc a la matriz: det = x·'+sg(d)+' − '+sg(b)+'·'+sg(c)+' = '+d+'x − '+sg(b*c),'Paso 2 · Igualálo al valor dado: '+d+'x − '+sg(b*c)+' = '+k,'Paso 3 · Pasa '+sg(b*c)+' al otro lado con el signo cambiado: '+d+'x = '+k+' + '+sg(b*c)+' = '+(k+b*c),'Paso 4 · Divide por '+d+': x = '+K(x),'Verificación: '+x+'·'+sg(d)+' − '+sg(b)+'·'+sg(c)+' = '+(x*d)+' − '+sg(b*c)+' = '+k)}};
+GT.dp3=()=>{var a=nz(1,-4,4)[0],b=nz(1,-4,4)[0],c=ri(-3,3),e=ri(-3,3),t=ri(1,4),k=t*t-a*b;return{q:'Determina todos los valores reales de t para que det '+mhtml([['t',a,0],[b,'t',0],[c,e,1]])+' = '+k+'.',cols:2,f:[{l:'t menor',v:-t},{l:'t mayor',v:t}],s:L('Paso 1 · Desarrolla por la tercera columna, que tiene dos ceros (0, 0, 1): solo el 1 de la posición (3, 3) aporta, con signo +, multiplicado por el determinante 2×2 que queda al tachar su fila y columna.','Paso 2 · det = 1·(t·t − '+sg(a)+'·'+sg(b)+') = t² − '+sg(a*b),'Paso 3 · Igualálo al valor dado: t² − '+sg(a*b)+' = '+k+' → t² = '+k+' + '+sg(a*b)+' = '+(k+a*b),'Paso 4 · Saca raíz. Hay dos soluciones, la positiva y la negativa: t = '+K('±'+t),'Verificación con t = '+t+': '+t+'·'+t+' − '+sg(a*b)+' = '+k+'. Con t = '+(-t)+' da lo mismo porque t está al cuadrado.')}};
+newG();
+</script>
+</body>
+</html>
