@@ -54,6 +54,12 @@ select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:8p
 </style>
 </head>
 <body>
+
+ <a href="../index.html" class="btn-volver">
+    🏠 Volver a página principal
+</a>
+
+ 
 <main>
 <h1>Matrices: entender y practicar</h1>
 <p class="mu">Tres pasos: mira cómo se multiplican, mira qué mide el determinante y luego practica con ejercicios que se generan solos.</p>
@@ -287,28 +293,5 @@ GT.dp2=()=>{var b=nz(1,-4,4)[0],c=nz(1,-4,4)[0],d=[2,3,4,-2,-3][ri(0,4)],x=ri(-4
 GT.dp3=()=>{var a=nz(1,-4,4)[0],b=nz(1,-4,4)[0],c=ri(-3,3),e=ri(-3,3),t=ri(1,4),k=t*t-a*b;return{q:'Determina todos los valores reales de t para que det '+mhtml([['t',a,0],[b,'t',0],[c,e,1]])+' = '+k+'.',cols:2,f:[{l:'t menor',v:-t},{l:'t mayor',v:t}],s:L('Paso 1 · Desarrolla por la tercera columna, que tiene dos ceros (0, 0, 1): solo el 1 de la posición (3, 3) aporta, con signo +, multiplicado por el determinante 2×2 que queda al tachar su fila y columna.','Paso 2 · det = 1·(t·t − '+sg(a)+'·'+sg(b)+') = t² − '+sg(a*b),'Paso 3 · Igualálo al valor dado: t² − '+sg(a*b)+' = '+k+' → t² = '+k+' + '+sg(a*b)+' = '+(k+a*b),'Paso 4 · Saca raíz. Hay dos soluciones, la positiva y la negativa: t = '+K('±'+t),'Verificación con t = '+t+': '+t+'·'+t+' − '+sg(a*b)+' = '+k+'. Con t = '+(-t)+' da lo mismo porque t está al cuadrado.')}};
 newG();
 </script>
-
- /* 🌸 Botón para volver al inicio */
-
-.btn-volver {
-    display: inline-block;
-    padding: 12px 24px;
-    background: linear-gradient(135deg, #9b59b6, #c39bd3);
-    color: white;
-    text-decoration: none;
-    border-radius: 25px;
-    font-size: 16px;
-    font-weight: bold;
-    margin: 20px;
-    box-shadow: 0 4px 10px rgba(155, 89, 182, 0.3);
-    transition: all 0.3s ease;
-}
-
-.btn-volver:hover {
-    background: linear-gradient(135deg, #7d3c98, #a569bd);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 15px rgba(155, 89, 182, 0.4);
-}
- 
 </body>
 </html>
