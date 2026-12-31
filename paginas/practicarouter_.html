@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de comandos de routers</title>
+<style>
+:root{color-scheme:light;--bg:#f1e8fb;--card:#fff;--ink:#2e1650;--line:#cdb5ea;--acc:#6d28b9;--on:#fff;--term:#2a1248;--tt:#eadbff;--flor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cg%20opacity%3D%270.45%27%3E%3Cg%20transform%3D%27translate%2842%2045%29%20rotate%288%29%20scale%281%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23f6d365%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28132%20128%29%20rotate%2835%29%20scale%281.25%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23f6d365%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28140%2032%29%20rotate%280%29%20scale%280.55%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23f6d365%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2838%20140%29%20rotate%2820%29%20scale%280.65%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%23b58ae6%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23f6d365%27/%3E%3C/g%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%239c86c9%27%20transform%3D%27translate%2866%2062%29%20rotate%2835%29%27/%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%239c86c9%27%20transform%3D%27translate%2898%20110%29%20rotate%28215%29%27/%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%239c86c9%27%20transform%3D%27translate%2882%20160%29%20rotate%28-30%29%27/%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%239c86c9%27%20transform%3D%27translate%2896%2024%29%20rotate%28120%29%27/%3E%3C/g%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b0f2e;--card:#2a1945;--ink:#f0e6ff;--line:#5a3d86;--acc:#c9a2ff;--on:#240c45;--term:#12081f;--flor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cg%20opacity%3D%270.4%27%3E%3Cg%20transform%3D%27translate%2842%2045%29%20rotate%288%29%20scale%281%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23e8b84b%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28132%20128%29%20rotate%2835%29%20scale%281.25%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23e8b84b%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28140%2032%29%20rotate%280%29%20scale%280.55%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23e8b84b%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2838%20140%29%20rotate%2820%29%20scale%280.65%29%27%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%280%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%2872%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28144%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28216%29%27/%3E%3Cellipse%20cy%3D%27-13%27%20rx%3D%278%27%20ry%3D%2713%27%20fill%3D%27%238f5fd0%27%20transform%3D%27rotate%28288%29%27/%3E%3Ccircle%20r%3D%276%27%20fill%3D%27%23e8b84b%27/%3E%3C/g%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%235b4587%27%20transform%3D%27translate%2866%2062%29%20rotate%2835%29%27/%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%235b4587%27%20transform%3D%27translate%2898%20110%29%20rotate%28215%29%27/%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%235b4587%27%20transform%3D%27translate%2882%20160%29%20rotate%28-30%29%27/%3E%3Cpath%20d%3D%27M0%200Q10-12%2024%200Q10%2012%200%200%27%20fill%3D%27%235b4587%27%20transform%3D%27translate%2896%2024%29%20rotate%28120%29%27/%3E%3C/g%3E%3C/svg%3E")}}
+body{margin:0;background:var(--bg) var(--flor);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main,header{max-width:760px;margin:auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button,select{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true],.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+pre,textarea{background:var(--term);color:var(--tt);font:14px/1.7 ui-monospace,monospace;padding:12px;border-radius:6px;overflow-x:auto;white-space:pre-wrap}
+textarea{width:100%;box-sizing:border-box;min-height:120px;border:0}
+header{background:var(--card);border:1px solid var(--line);border-radius:8px;box-sizing:border-box;max-width:728px;margin:8px auto 0}
+main{box-sizing:border-box}
+.btn-volver{display:inline-block;margin:12px 16px;padding:6px 14px;background:var(--card);color:var(--acc);border:1px solid var(--line);border-radius:6px;text-decoration:none}
+@media(max-width:760px){header{margin:8px 16px 0}}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;max-width:1100px;margin:auto;padding:0 16px 24px;align-items:start}
+.app header,.app main{margin:0;padding:14px;max-width:none}.app main{padding:0}
+header h1{font-size:1.25rem;line-height:1.3;margin:0 0 10px}header h2{font-size:.95rem;margin:14px 0 0}
+header nav{flex-direction:column;flex-wrap:nowrap;margin:6px 0}header nav button{text-align:left}
+textarea{resize:none;overflow:hidden}
+.pt{margin-top:16px;border:1px solid #777;border-radius:6px;overflow:hidden;background:#e9e9e9;color:#111}
+.pt>div{padding:6px 10px;font-size:13px}.pt .tabs span{display:inline-block;padding:2px 14px;border:1px solid #999;border-bottom:0}.pt .tabs .on{background:#fff;font-weight:700}
+.pt pre{margin:0;border-radius:0;background:#fff;color:#000;height:260px;overflow:auto}
+.pt svg{display:block;width:100%;background:#fff;border-top:1px solid #999;font:12px system-ui,sans-serif}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr)}}
+select{max-width:100%;width:100%;margin:6px 0}.acciones{display:flex;gap:8px;flex-wrap:wrap}h3{margin-bottom:4px;color:var(--acc)}
+</style>
+</head>
+<body>
+
+  <a href="../index.html" class="btn-volver">
+    🏠 Volver a página principal
+</a>
+  
+<div class="app">
+<header>
+  <h1>Laboratorio de comandos de routers</h1>
+  <p><a href="repaso.html" style="color:var(--acc);font-weight:700">Repaso CCNA, Huawei y servidores</a></p>
+  <h2>Modo</h2><nav id="modos"></nav>
+  <h2>Tema</h2><nav id="temas"></nav>
+  <h2>Marca</h2><nav id="marcas"></nav>
+  <h2>Ejercicio</h2><nav id="niveles"></nav>
+</header>
+<main><section id="vista"></section></main>
+</div>
+
+<script src="datos.js"></script>
+<script type="module">
+const NIVELES = [
+ ["1. Nombre","Entrar al modo de configuración y poner al equipo el nombre R1.","El nombre identifica al router en la consola y en la red."],
+ ["2. Interfaz","Asignar 192.168.1.1/24 a la primera interfaz y dejarla activa.","La IP de la interfaz LAN es el gateway de los equipos de esa red."],
+ ["3. Ruta estática","Llegar a 192.168.2.0/24 a través de 10.0.0.2.","Una ruta estática indica a mano por qué siguiente salto se alcanza una red."],
+ ["4. OSPF","Anunciar 192.168.1.0/24 en el área 0.","OSPF intercambia rutas automáticamente entre routers vecinos."]
+];
+// Cada marca: un bloque de comandos por nivel. En niveles 2 a 4 se asume que ya estás en modo configuración.
+const MARCAS = {
+"Cisco IOS":[
+ "enable\nconfigure terminal\nhostname R1",
+ "interface GigabitEthernet0/0\nip address 192.168.1.1 255.255.255.0\nno shutdown",
+ "ip route 192.168.2.0 255.255.255.0 10.0.0.2",
+ "router ospf 1\nnetwork 192.168.1.0 0.0.0.255 area 0"],
+"MikroTik RouterOS 7":[
+ "/system identity set name=R1",
+ "/ip address add address=192.168.1.1/24 interface=ether1",
+ "/ip route add dst-address=192.168.2.0/24 gateway=10.0.0.2",
+ "/routing ospf instance add name=ospf1\n/routing ospf area add name=backbone area-id=0.0.0.0 instance=ospf1\n/routing ospf interface-template add networks=192.168.1.0/24 area=backbone"],
+"Huawei VRP":[
+ "system-view\nsysname R1",
+ "interface GigabitEthernet0/0/0\nip address 192.168.1.1 24\nundo shutdown",
+ "ip route-static 192.168.2.0 24 10.0.0.2",
+ "ospf 1\narea 0\nnetwork 192.168.1.0 0.0.0.255"],
+"Juniper Junos":[
+ "configure\nset system host-name R1\ncommit",
+ "set interfaces ge-0/0/0 unit 0 family inet address 192.168.1.1/24\ncommit",
+ "set routing-options static route 192.168.2.0/24 next-hop 10.0.0.2\ncommit",
+ "set protocols ospf area 0.0.0.0 interface ge-0/0/0.0\ncommit"],
+"HPE / H3C Comware":[
+ "system-view\nsysname R1",
+ "interface GigabitEthernet0/0\nip address 192.168.1.1 24\nundo shutdown",
+ "ip route-static 192.168.2.0 24 10.0.0.2",
+ "ospf 1\narea 0\nnetwork 192.168.1.0 0.0.0.255"]
+};
+
+const $ = id => document.getElementById(id);
+let modo = "Estudio", nivel = 0, tema, marca = "Cisco IOS";
+const T = window.T, BASE = "Básico por marca";
+// Datos que pide cada ejercicio de repaso
+const TAREAS = {
+"Acceso y claves":"Cisco: clave privilegiada y de consola Clave123, y cifrar claves. Huawei: clave de consola Clave@123.",
+"SSH":"Usuario admin, líneas VTY 0 a 4 solo SSH. Cisco: nombre R1, dominio lab.cl, clave Clave123, RSA 2048. Huawei: clave Clave@123, nivel 15.",
+"IPv6":"Primera interfaz (g0/0 o GE0/0/0) con 2001:db8:1::1/64.",
+"Verificación":"Ver interfaces, configuración actual, tabla de rutas y hacer ping a 192.168.1.1.",
+"VLAN y troncal":"VLAN 10 VENTAS. Acceso: f0/1 o GE0/0/1. Troncal: g0/1 o GE0/0/24.",
+"Inter-VLAN":"Subinterfaz de la VLAN 10 en g0/0 o GE0/0/0 con 192.168.10.1/24.",
+"STP":"Modo rápido y este switch como raíz (en Cisco, para la VLAN 10).",
+"EtherChannel":"Grupo 1 con LACP en troncal. Cisco: g0/1 a g0/2. Huawei: GE0/0/1, permitiendo VLAN 10.",
+"DHCP":"Pool LAN10, red 192.168.10.0/24, gateway .1, DNS 8.8.8.8, reservar hasta .10, en g0/0 (Huawei).",
+"Gateway redundante":"Grupo 1, IP virtual 192.168.10.254, prioridad 110 (Cisco) o 120 (Huawei), en la primera interfaz.",
+"Seguridad de puerto":"Puerto f0/1 o GE0/0/1: máximo 2 MAC, aprendizaje sticky.",
+"DHCP snooping":"VLAN 10. Puerto confiable: g0/1 o GE0/0/24.",
+"Ruta por defecto":"Siguiente salto 10.0.0.2.",
+"OSPF":"Proceso 1, router-id 1.1.1.1, red 192.168.10.0/24 en área 0, interfaz LAN (la primera) pasiva.",
+"ACL extendida":"Bloquear Telnet desde 192.168.10.0/24 y aplicar de entrada en la primera interfaz. Cisco: nombre FILTRO y permitir el resto. Huawei: ACL 3000.",
+"NAT con sobrecarga":"Red 192.168.10.0/24. Cisco: ACL 1, inside g0/0, outside g0/1. Huawei: ACL 2000 en GE0/0/1.",
+"NTP y syslog":"Servidor 10.0.0.10 para hora y registros.",
+"Web":"En Ubuntu: instalar Apache, página con el texto Hola y dejar el servicio activo.",
+"Correo":"En Ubuntu: Postfix y Dovecot con Maildir, usuario ana, correo de prueba a ana@lab.cl con asunto Hola."
+};
+function marcas(){
+  const t = tema;
+  const l = t===BASE ? Object.keys(MARCAS) : t.startsWith("Serv") ? ["Ubuntu"] : ["Cisco IOS","Huawei VRP"];
+  if (!l.includes(marca)) marca = l[0];
+  return l;
+}
+function ejercicios(){
+  const t = tema, m = marca;
+  if (t===BASE) return NIVELES.map((n,i)=>[...n, MARCAS[m][i]]);
+  return T[t].map(([n,d,a,b])=>[n, TAREAS[n], d, m==="Huawei VRP" ? b : a]);
+}
+const TEMAS = [BASE, ...Object.keys(T)];
+tema = BASE;
+
+// Simulador simplificado de la consola de Cisco IOS (solo los comandos de los ejercicios)
+function simular(lineas, nivel){
+  const e = {host:"Router", modo: nivel ? "config" : "user", ip:"", up:false, ruta:"", ospf:"", red:""};
+  const prompt = ()=> e.host + {user:">",priv:"#",config:"(config)#",if:"(config-if)#",router:"(config-router)#"}[e.modo];
+  const salida = [];
+  for (const cruda of lineas){
+    const l = cruda.trim().replace(/\s+/g," "), w = l.split(" ");
+    salida.push(prompt()+" "+l);
+    if (!l) continue;
+    // acepta abreviaturas: "conf t" equivale a "configure terminal"
+    const es = (patron, extra=0) => { const q = patron.split(" ");
+      return w.length===q.length+extra && q.every((x,i)=>x.startsWith(w[i].toLowerCase())); };
+    const enConfig = ["config","if","router"].includes(e.modo);
+    const ifz = /^int[a-z]* g[a-z]* ?0\/0$/i.test(l);
+    if (e.modo==="user" && es("enable")) e.modo="priv";
+    else if (e.modo==="priv" && es("configure terminal")){ e.modo="config"; salida.push("Enter configuration commands, one per line.  End with CNTL/Z."); }
+    else if (es("exit")) e.modo = {user:"user",priv:"user",config:"priv",if:"config",router:"config"}[e.modo];
+    else if (enConfig && es("end")) e.modo="priv";
+    else if (enConfig && es("hostname",1)) e.host=w[1];
+    else if (enConfig && ifz) e.modo="if";
+    else if (e.modo==="if" && es("ip address",2)) e.ip=w[2]+" "+w[3];
+    else if (e.modo==="if" && es("no shutdown")){ e.up=true; salida.push("%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up"); }
+    else if (e.modo==="if" && es("shutdown")) e.up=false;
+    else if (enConfig && es("ip route",3)){ e.ruta=w.slice(2).join(" "); e.modo="config"; }
+    else if (enConfig && es("router ospf",1)){ e.ospf=w[2]; e.modo="router"; }
+    else if (e.modo==="router" && es("network",4) && "area".startsWith(w[3].toLowerCase())) e.red=w[1]+" "+w[2]+" area "+w[4];
+    else salida.push("% Invalid input detected at '^' marker.");
+  }
+  salida.push(prompt()+" ");
+  return {e, texto:salida.join("\n")};
+}
+function dibujar(e){
+  const t = (x,y,v)=>`<text x="${x}" y="${y}" text-anchor="middle">${v.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</text>`;
+  const router = (x,n)=>`<circle cx="${x}" cy="55" r="24" fill="#2b7a9b"/><path d="M${x-12} 55h24M${x} 43v24" stroke="#fff" stroke-width="3"/>${t(x,98,n)}`;
+  return `<svg viewBox="0 0 480 160" role="img" aria-label="Topología">
+  <path d="M70 55H240H410" stroke="#333" stroke-width="2"/>
+  <rect x="35" y="37" width="50" height="34" rx="3" fill="#777"/>${t(60,98,"PC")}
+  ${router(240,e.host)}${router(410,"R2")}
+  <circle cx="200" cy="55" r="6" fill="${e.up?"#1a9e3a":"#d12f2f"}"/>
+  ${t(150,30,e.ip||"G0/0 sin IP")}${t(410,116,"10.0.0.2")}
+  ${t(240,128,e.ruta?"Ruta: "+e.ruta:"")}${t(240,148,e.red?"OSPF "+e.ospf+": "+e.red:e.ospf?"OSPF "+e.ospf+" sin redes":"")}
+  </svg>`;
+}
+
+// Consola para los temas CCNA: cambia el prompt y marca lo que no está en el ejercicio
+function simularTema(lineas, cmd, inicio){
+  let modo = inicio;
+  const P = {user:"Router>",priv:"Router#",config:"Router(config)#"};
+  const prompt = ()=> P[modo] || `Router(${modo})#`;
+  const partes = t => t.trim().toLowerCase().split(/\s+/);
+  const validos = cmd.split("\n").map(partes), salida = [];
+  for (const cruda of lineas){
+    const l = cruda.trim(), w = partes(l);
+    salida.push(prompt()+" "+l);
+    if (!l || l.startsWith("#")) continue;
+    const es = q => q.length===w.length && q.every((x,i)=>x.startsWith(w[i]));
+    if (modo==="user" && es(["enable"])) modo="priv";
+    else if (modo==="priv" && es(["configure","terminal"])) modo="config";
+    else if (es(["exit"])) modo = modo==="config" ? "priv" : modo.startsWith("config-") || modo==="dhcp-config" ? "config" : modo;
+    else if (es(["end"])) modo="priv";
+    else {
+      const ok = validos.find(es);
+      if (!ok) salida.push("% Comando no esperado en este ejercicio.");
+      else {
+        const c = ok.join(" ");
+        if (c.startsWith("interface")) modo = "config-if";
+        else if (c.startsWith("line ")) modo = "config-line";
+        else if (c.startsWith("router ")) modo = "config-router";
+        else if (c.startsWith("vlan ")) modo = "config-vlan";
+        else if (c.startsWith("ip dhcp pool")) modo = "dhcp-config";
+        else if (c.startsWith("ip access-list")) modo = "config-ext-nacl";
+      }
+    }
+  }
+  salida.push(prompt()+" ");
+  return salida.join("\n");
+}
+
+function botones(caja, lista, activo, alElegir){
+  caja.replaceChildren(...lista.map((t,i)=>{
+    const b = document.createElement("button");
+    b.textContent = t; b.setAttribute("aria-pressed", i===activo);
+    b.onclick = ()=>alElegir(i); return b;
+  }));
+}
+function pintar(){
+  const modos = ["Estudio","Evaluación"];
+  botones($("modos"), modos, modos.indexOf(modo), i=>{modo=modos[i];pintar()});
+  const lm = marcas();
+  botones($("temas"), TEMAS, TEMAS.indexOf(tema), i=>{tema=TEMAS[i];nivel=0;pintar()});
+  botones($("marcas"), lm, lm.indexOf(marca), i=>{marca=lm[i];pintar()});
+  botones($("niveles"), ejercicios().map(e=>e[0]), nivel, i=>{nivel=i;pintar()});
+  const [titulo, tarea, teoria, cmd] = ejercicios()[nivel];
+  const v = $("vista"), examen = modo==="Evaluación";
+  v.innerHTML = `<h2>${titulo}</h2>${examen?"":`<p>${teoria}</p>`}<p><b>Tarea:</b> ${tarea}</p>
+   ${examen?"":`<h3>¿Cómo funcionan los comandos?</h3><p>${guia(titulo,marca)}</p><h3>Ejemplo</h3><pre>${cmd}</pre><p>Ahora escríbelos tú:</p>`}
+   <textarea id="resp" spellcheck="false" autocapitalize="off" aria-label="Tus comandos" placeholder="Un comando por línea, sin abreviar"></textarea>
+   <div class="acciones"><button class="main" id="revisar">${examen?"Entregar respuesta":"Comprobar"}</button>${examen?"":'<button type="button" id="limpiar">Limpiar práctica</button>'}</div><p id="res" role="status"></p>
+   ${marca==="Cisco IOS"?`<div class="pt"><div><b>${tema===BASE?"R1":"Equipo Cisco"}</b></div><div class="tabs"><span>Physical</span><span>Config</span><span class="on">CLI</span></div><pre id="cli" aria-label="Consola"></pre><div id="topo"></div></div><p><small>Simulador simplificado: presiona Enter para ejecutar cada línea.</small></p>`:""}`;
+  const caja = $("resp");
+  const actualizar = todo=>{
+    caja.style.height = "auto"; caja.style.height = caja.scrollHeight+"px";
+    if (marca!=="Cisco IOS") return;
+    const lineas = caja.value.split("\n");
+    if (!todo || !lineas.at(-1).trim()) lineas.pop();
+    if (tema===BASE){ const r = simular(lineas, nivel); $("cli").textContent = r.texto; $("topo").innerHTML = dibujar(r.e); }
+    else $("cli").textContent = simularTema(lineas, cmd, titulo==="Verificación" ? "priv" : "config");
+    $("cli").scrollTop = $("cli").scrollHeight;
+  };
+  caja.oninput = ()=>actualizar(false);
+  actualizar(false);
+  if (!examen) $("limpiar").onclick = ()=>{
+    $("resp").value = "";
+    $("res").textContent = "";
+    actualizar(false);
+    $("resp").focus();
+  };
+  $("revisar").onclick = ()=>{
+    actualizar(true);
+    const limpiar = t => t.trim().split("\n").map(l=>l.trim().replace(/\s+/g," ").toLowerCase()).filter(l=>l && !l.startsWith("#"));
+    const bien = limpiar(cmd), dado = limpiar($("resp").value);
+    const aciertos = bien.filter((l,i)=>dado[i]===l).length;
+    const nota = Math.round(100*aciertos/Math.max(bien.length,dado.length));
+    $("res").textContent = `${nota}% correcto (${aciertos} de ${bien.length} líneas).`;
+    if (examen) $("revisar").disabled = true;
+  };
+}
+pintar();
+</script>
+</body>
+</html>
